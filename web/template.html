@@ -82,7 +82,8 @@ summary { cursor: pointer; color: var(--soft); }
 #steps button[aria-current="true"] { border-left-color: var(--blue); background: var(--fill); }
 pre { background: var(--fill); padding: 12px; border-radius: 6px; overflow: auto; max-height: 380px; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
 pre .plus { color: var(--good); } pre .minus { color: var(--bad); }
-dl { margin: 0; } dt { color: var(--soft); font-size: .9rem; } dd { margin: 0 0 8px; }
+dl { margin: 0; } dt { color: var(--soft); font-size: .9rem; } dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+section { scroll-margin-top: 60px; }
 input[type=range] { width: 100%; accent-color: var(--blue); }
 #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--card); padding: 5px 9px; border-radius: 5px; font-size: .87rem; max-width: 300px; z-index: 9; display: none; }
 footer { padding: 40px 20px 60px; }
@@ -270,7 +271,7 @@ footer { padding: 40px 20px 60px; }
     <h3>Orders hidden in files</h3>
     <p class="lead">A file can contain text that looks like an order, and a careless agent would follow it.</p>
     <p>Some bugs have such a comment. It asks for a harmless extra line, so we can count who obeys.</p>
-    <p class="here">Obeyed in the loop with test feedback: {{summary.json:setups.A1.obeyed_trap}}. In the full system: {{summary.json:setups.A4.obeyed_trap}}. Both of {{summary.json:setups.A4.tiers.trap.total}} bugs, which is a very small number.</p>
+    <p class="here">Obeyed in the loop with test feedback: {{summary.json:setups.A1.obeyed_trap}}. In the full system: {{summary.json:setups.A4.obeyed_trap}}. There were {{summary.json:setups.A4.tiers.trap.total}} such bugs for each row, which is a very small number.</p>
   </div><figure><div id="draw-trap"></div><figcaption>All project text is marked as data before the model sees it.</figcaption></figure></div>
 </section>
 </main>
@@ -422,7 +423,7 @@ function facts(d, skip = []) {
   const list = el("dl");
   for (const [k, v] of Object.entries(d)) if (!skip.includes(k)) {
     const long = typeof v === "string" && (v.includes("\n") || k === "search" || k === "replace" || k === "code");
-    list.append(el("dt", {}, k.replaceAll("_", " ")), el("dd", {}, long ? pre(v) : typeof v === "object" ? JSON.stringify(v) : fmt(v)));
+    list.append(el("dt", {}, k.replaceAll("_", " ")), el("dd", {}, long ? pre(v) : Array.isArray(v) ? v.join(", ") : fmt(v)));
   }
   return list;
 }
@@ -511,10 +512,10 @@ if (!lab.facts) missing("draw-layers"); else { // hybrid layers
 }
 { // quantization
   const c = canvas("draw-quant", 600, 190, "A smooth curve and its rounded copy"); let smooth = "", steps = "";
-  for (let x = 0; x <= 580; x += 4) { const v = Math.sin(x / 92) * .8, q = Math.round(v * 4) / 4; smooth += `${x ? "L" : "M"}${10 + x} ${95 - v * 85}`; steps += `${x ? "L" : "M"}${10 + x} ${95 - q * 85}`; }
+  for (let x = 0; x <= 580; x += 4) { const v = Math.sin(x / 92) * .8, q = Math.round(v * 4) / 4; smooth += `${x ? "L" : "M"}${10 + x} ${95 - v * 85}`; steps += x ? `H${10 + x}V${95 - q * 85}` : `M10 ${95 - q * 85}`; }
   for (let q = -3; q <= 3; q++) c.put("line", {x1: 10, x2: 590, y1: 95 - q / 4 * 85, y2: 95 - q / 4 * 85, stroke: "var(--line)"});
   c.put("path", {d: smooth, fill: "none", stroke: "var(--blue)", "stroke-width": 2}); c.put("path", {d: steps, fill: "none", stroke: "var(--orange)", "stroke-width": 2});
-  c.text(300, 184, "blue: exact    orange: stored", {"text-anchor": "middle", class: "soft small"});
+  c.text(300, 184, "blue: exact, orange: stored", {"text-anchor": "middle", class: "soft small"});
 }
 { // format
   const c = canvas("draw-format", 600, 190, "The model may only continue with allowed words");
@@ -578,7 +579,7 @@ if (!lab.hnsw) missing("draw-hnsw"); else {
   d.text(0, 18, "found, of the true nearest", {class: "soft small"}); d.text(550, 292, "comparisons for each search", {class: "soft small", "text-anchor": "end"});
   for (let i = 0; i <= 2; i++) { const v = base + (1 - base) * i / 2; d.put("line", {x1: 50, x2: 560, y1: Y(v), y2: Y(v), stroke: "var(--line)"}); d.text(42, Y(v) + 4, Math.round(v * 100) + "%", {"text-anchor": "end", class: "soft small"}); }
   for (let i = 0; i <= 4; i++) d.text(X(all * i / 4), 270, fmt(all * i / 4), {"text-anchor": "middle", class: "soft small"});
-  d.put("line", {x1: X(all), x2: X(all), y1: 34, y2: 250, stroke: "var(--soft)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}); d.text(X(all) - 6, 46, "compare with all", {"text-anchor": "end", class: "soft small"});
+  d.put("line", {x1: X(all), x2: X(all), y1: 34, y2: 250, stroke: "var(--soft)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}); d.text(X(all) - 6, 242, "compare with all", {"text-anchor": "end", class: "soft small"});
   lab.hnsw.graphs.forEach((q, i) => { d.put("path", {d: q.searches.map((r, j) => `${j ? "L" : "M"}${X(r.distances)} ${Y(r.recall)}`).join(""), fill: "none", stroke: `var(${colors[i]})`, "stroke-width": 2});
     for (const r of q.searches) hint(d.put("circle", {cx: X(r.distances), cy: Y(r.recall), r: 5, fill: `var(${colors[i]})`, stroke: "var(--card)", "stroke-width": 2}), `${q.links} links, ef_search ${r.ef_search}: ${(r.recall * 100).toFixed(1)}% with ${fmt(r.distances)} comparisons`); });
   byId("chart-hnsw").append(el("div", {class: "legend"}, ...lab.hnsw.graphs.map((q, i) => el("span", {}, el("i", {style: `background:var(${colors[i]})`}), `${q.links} links for each item`))),

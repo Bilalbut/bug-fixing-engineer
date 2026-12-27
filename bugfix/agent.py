@@ -103,8 +103,10 @@ class Agent:
         self.context = None
         self.last_test = None  # always describes the files as they are now
         self.failed_edits = set()
+        self.shown = {}  # {file: (its text, lines the model has already seen)}
         self.invalid_in_a_row = 0
         self.edit_failed_once = False
+        self.reading_blocked = False
         self.started = time.perf_counter()
 
     # --- the stages ----------------------------------------------------
@@ -135,6 +137,13 @@ class Agent:
                                  self.last_test.output, self.first_files(test_text))
         self.context = Context(prompts.system_text(self.config), text)
         self.trace.write("SEED", "seed", text=text)
+        self.shown = self.files_in_seed()
+
+    def files_in_seed(self):
+        """The first message already shows some files completely."""
+        seed = self.context.messages()[1]["content"]
+        return {name: (source, set(range(1, len(source.splitlines()) + 1)))
+                for name, source in self.workspace.original.items() if f'<file path="{name}">' in seed}
 
     def first_files(self, test_text):
         """Files in the traceback come first, then files that the test imports."""
@@ -153,6 +162,7 @@ class Agent:
     def act(self):
         """One turn: the model picks an action and our code carries it out."""
         schema = prompts.action_schema(self.offered_actions())
+        self.reading_blocked = False
         reply = self.ask("ACT", schema, NORMAL_TEMPERATURE)
         problem = prompts.check_form(reply.data, schema)
         if problem:
@@ -186,7 +196,9 @@ class Agent:
     def offered_actions(self):
         if self.config.max_calls == 1:
             return ["edit"]
-        names = ["edit", "read_file"]
+        names = ["edit"]
+        if not self.reading_blocked:
+            names.append("read_file")
         if self.config.search:
             names.append("search_code")
         if self.edit_failed_once:
@@ -224,6 +236,7 @@ class Agent:
         self.context.compact(prompts.summary_text(
             memory.reads, memory.attempts, memory.notes, self.workspace.diff(), memory.last_output))
         self.result.compactions += 1
+        self.shown = self.files_in_seed()  # the summary does not hold other code
         self.trace.write("ACT", "compact", tokens_before=before, tokens_after=self.context.tokens())
 
     def answer(self, reply, text):
@@ -267,9 +280,22 @@ class Agent:
 
     def read_file(self, data):
         name, start, end, text = self.workspace.read(data["path"], data["start"], data["end"])
+        self.refuse_repeated_read(name, set(range(start, end + 1)))
         self.memory.reads.append(f"{name} {start}-{end}")
         total = len(self.workspace.files[name].splitlines())
         return prompts.wrap("file", text, path=name, lines=f"{start}-{end} of {total}")
+
+    def refuse_repeated_read(self, name, lines):
+        """The model tends to read the same file for ever, so tell it to move on."""
+        source = self.workspace.files[name]
+        old_source, seen = self.shown.get(name, ("", set()))
+        if old_source != source:
+            seen = set()  # the file has changed, so looking again makes sense
+        if lines <= seen:
+            self.reading_blocked = True  # for one turn, reading is not even offered
+            raise Refused(f"you already have these lines of {name} and they did not change. "
+                          "Edit the code now, or look at something new")
+        self.shown[name] = (source, seen | lines)
 
     def search_code(self, query):
         if not query.strip():

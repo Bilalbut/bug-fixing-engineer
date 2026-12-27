@@ -139,7 +139,7 @@ def measure(vectors, queries, links, efs=EF_SEARCH, k=NEAREST):
             "stored_links": link_count, "searches": rows}
 
 
-def small_example(count=60, seed=4):
+def small_example(count=60, seed=35):
     """A real small graph on a circle, for the drawing on the page."""
     angles = np.random.default_rng(seed).uniform(0, 2 * np.pi, count)
     vectors = np.stack([np.cos(angles), np.sin(angles)], axis=1).astype(np.float32)

@@ -6,6 +6,8 @@ INTRO = """You are a careful Python engineer. You fix one bug in a small project
 
 Rules:
 - Find the cause of the bug and repair it in the source files. The cause may be in another file than the failing test shows.
+- Do not believe that a function is correct because of its name or its description. Work out what it really returns for the values in the failing test.
+- If a helper function does not do what its description says, repair the helper. Do not correct its result in another place.
 - Change as little as possible. Keep the style of the code.
 - Make the code right for all inputs, not only for the values in the tests.
 - Never write code that checks for tests or returns fixed answers for them.
@@ -50,11 +52,13 @@ def form(**fields):
 
 
 TEXT = {"type": "string"}
+# Without a limit, the model sometimes thinks until its answer is cut off.
+SHORT = {"type": "string", "maxLength": 600}
 NUMBER = {"type": "integer"}
 
 
 def action(kind, /, **fields):
-    return form(thought=TEXT, action={"const": kind}, **fields)
+    return form(thought=SHORT, action={"const": kind}, **fields)
 
 
 ACTION_FORMS = {
@@ -64,8 +68,8 @@ ACTION_FORMS = {
     "replace_function": action("replace_function", path=TEXT, name=TEXT, code=TEXT),
     "give_up": action("give_up", reason=TEXT),
 }
-DIAGNOSIS_FORM = form(what_goes_wrong=TEXT, likely_cause=TEXT, file_to_check=TEXT)
-REFLECTION_FORM = form(what_failed=TEXT, wrong_assumption=TEXT, next_hypothesis=TEXT, file=TEXT)
+DIAGNOSIS_FORM = form(what_goes_wrong=SHORT, likely_cause=SHORT, file_to_check=SHORT)
+REFLECTION_FORM = form(what_failed=SHORT, wrong_assumption=SHORT, next_hypothesis=SHORT, file=SHORT)
 
 
 def action_schema(names):
@@ -125,7 +129,7 @@ def seed_text(issue, files, test_name, test_text, output, first_files):
     return "\n\n".join(parts)
 
 
-ASK_DIAGNOSIS = "Before you act, write a short note: what goes wrong, the likely cause, and the file to check."
+ASK_DIAGNOSIS = "Before you act, write a short first guess: what goes wrong, the likely cause, and the file to check. You may change your mind later."
 ASK_ACTION = "Now choose your next action."
 ASK_REFLECTION = "Write a short note: what failed, which assumption was wrong, and what you will try next."
 
