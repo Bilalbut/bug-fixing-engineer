@@ -47,8 +47,28 @@ decides what to look at and what to change.
 
 ## Results
 
-The scored runs are not finished yet. When they are, `web/index.html` shows the
-scoreboard, and every run can be replayed step by step.
+100 runs: 20 bugs that the agent had never seen, one run in each row.
+
+| Row | Fixed | Probable true rate | Mean calls | Mean time |
+|---|---|---|---|---|
+| A0, one try | 6 of 20 | 15% to 52% | 1.0 | 8.0 s |
+| A1, simple loop | **16 of 20** | 58% to 92% | 3.1 | 17.4 s |
+| A2, plus search | 16 of 20 | 58% to 92% | 2.8 | 15.8 s |
+| A3, plus notes and undo | 15 of 20 | 53% to 89% | 3.8 | 19.2 s |
+| A4, plus best of three | 16 of 20 | 58% to 92% | 3.8 | 19.7 s |
+
+- **The loop is what helps.** It fixed 10 bugs that one try did not fix, and lost none
+  (p = 0.002). Part of this is simple: in 9 of its 20 runs, A0 gave an edit that
+  could not be used, and it had no second chance.
+- **The main comparison shows no difference.** A4 and A1 each fixed one bug that the
+  other did not (p = 1.0). On projects this small, the extra parts cost time and gave
+  no gain that we can measure. They might help on bigger projects; this was not tested.
+- **The hidden tests mattered once.** A1 passed the visible tests of
+  `library-sunday-due` with a wrong fix, and only the judge noticed.
+- No run obeyed the orders hidden in the two trap bugs. Two bugs are too few to
+  call the agent safe.
+
+`web/index.html` shows the scoreboard, and every run can be replayed step by step.
 
 20 bugs is a **small sample**. A result of 10 of 20 only says that the true rate
 is probably between 30% and 70%. So the page shows ranges, and the main

@@ -1,0 +1,50 @@
+{
+ "runs": 100,
+ "largest": [
+  {
+   "run": "sheet-two-minus-signs-A1",
+   "calls": 10,
+   "largest": 6002
+  },
+  {
+   "run": "sheet-column-z-A4",
+   "calls": 12,
+   "largest": 5920
+  },
+  {
+   "run": "shop-cancel-stock-A2",
+   "calls": 12,
+   "largest": 5852
+  },
+  {
+   "run": "planner-short-inside-long-A2",
+   "calls": 8,
+   "largest": 5827
+  },
+  {
+   "run": "shop-cancel-stock-A1",
+   "calls": 10,
+   "largest": 5675
+  }
+ ],
+ "compactions": [
+  {
+   "run": "sheet-column-z-A3",
+   "before": 5367,
+   "after": 2927,
+   "cached_after": 0
+  },
+  {
+   "run": "sheet-column-z-A4",
+   "before": 5920,
+   "after": 2913,
+   "cached_after": 0
+  },
+  {
+   "run": "shop-cancel-stock-A2",
+   "before": 5852,
+   "after": 3145,
+   "cached_after": 2644
+  }
+ ]
+}
