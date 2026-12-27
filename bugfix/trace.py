@@ -14,7 +14,8 @@ class Trace:
         self._started = time.perf_counter()
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._file = open(path, "w", encoding="utf-8", newline="\n")
+        # A model can send half of an emoji. It is saved as \\udXXX, which is still good JSON.
+        self._file = open(path, "w", encoding="utf-8", newline="\n", errors="backslashreplace")
 
     def write(self, stage, type_, /, **data):
         self.step += 1

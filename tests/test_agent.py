@@ -84,6 +84,11 @@ def test_ac8_token_budget(play):
     assert all(call["max_tokens"] <= 600 for call in model.calls)
 
 
+def test_ac8_the_last_answer_gets_only_the_tokens_that_are_left(play):
+    _, model, _ = play([look_a_bit], tokens_out=500)
+    assert [call["max_tokens"] for call in model.calls] == [600, 600, 600, 600, 400]
+
+
 def test_ac8_give_up_only_after_four_calls(play):
     result, model, _ = play([look_a_bit, look_a_bit, look_a_bit, look_a_bit, GIVE_UP])
     assert (result.status, result.calls) == ("gave_up", 5)

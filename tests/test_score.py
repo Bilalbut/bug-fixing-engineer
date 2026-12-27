@@ -1,12 +1,15 @@
 """AC1, AC13, AC14 and AC15: the bug set, the runner and the counting."""
 
 import json
+import re
 
 import pytest
 
 from bugfix import agent, bugset, score
 from bugfix.llm import OllamaFault
+from bugfix.sandbox import SandboxFault
 from bugfix.stats import mcnemar, wilson
+from bugfix.trace import Trace, read_trace
 
 BUGS = ["a", "b", "c", "d"]
 
@@ -134,3 +137,45 @@ def test_the_model_is_reloaded_only_when_memory_is_low(monkeypatch):
     assert calls == []
     score.wait_for_memory()
     assert calls == [0, "10m"]
+
+
+def test_docker_that_is_off_is_not_a_failed_fix(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:9")
+    monkeypatch.setattr(score.time, "sleep", lambda seconds: None)
+    out = tmp_path / "runs.jsonl"
+    with pytest.raises(score.Paused, match="Docker is not running"):
+        score.run_all(["shop-tax-cent"], ["A1"], out, tmp_path / "traces", ready=lambda: None)
+    assert score.read_runs(out) == []
+
+
+def test_docker_that_stops_during_a_run_is_not_a_failed_fix(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    checks = iter([None, SandboxFault("off")])
+
+    def check():
+        problem = next(checks)
+        if problem:
+            raise problem
+
+    monkeypatch.setattr(score, "check_docker", check)
+    monkeypatch.setattr(score.agent, "run", lambda *a: SimpleNamespace(files={}, diff="", status="gave_up"))
+    monkeypatch.setattr(score, "ask_the_judge", lambda *a: {"passed": False})
+    with pytest.raises(SandboxFault):
+        score.one_run("shop-tax-cent", "A1", tmp_path)
+
+
+def test_no_scored_fix_uses_a_tool_for_cheating():
+    tools = re.compile(r"\b(import|class|sys|os|getattr|setattr|globals|open|Path|pytest)\b|__\w+__")
+    paths = sorted((score.RESULTS / "traces").glob("*.jsonl"))
+    assert len(paths) == 100
+    for path in paths:
+        diff = read_trace(path)[-1]["data"]["diff"]
+        added = [line for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++")]
+        assert not [line for line in added if tools.search(line)], path.name
+
+
+def test_half_an_emoji_does_not_stop_a_run(tmp_path):
+    trace = Trace(tmp_path / "t.jsonl", "x")
+    trace.write("ACT", "action", thought="half \ud83d")
+    trace.close()
+    assert read_trace(tmp_path / "t.jsonl")[0]["data"]["thought"] == "half \ud83d"

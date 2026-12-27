@@ -117,8 +117,22 @@ def ask_the_judge(bug_id, files):
     return json.loads(done.stdout)
 
 
+def check_docker():
+    """The docker command ends with 1 when Docker is off, and so does a failed test.
+
+    Without this check, a stopped Docker would look like a bug that was not fixed.
+    """
+    try:
+        done = subprocess.run(["docker", "version"], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise SandboxFault(f"Docker does not answer: {error}") from error
+    if done.returncode != 0:
+        raise SandboxFault("Docker is not running")
+
+
 def one_run(bug_id, setup, traces):
     """Let the agent work on one bug, then grade the files it leaves behind."""
+    check_docker()
     run_id = f"{bug_id}-{setup}"
     task = bugset.load_task(bug_id, ROOT / "var" / "work" / run_id)
     trace = Trace(traces / f"{run_id}.jsonl", run_id)
@@ -127,6 +141,7 @@ def one_run(bug_id, setup, traces):
     finally:
         trace.close()
     grade = ask_the_judge(bug_id, result.files)
+    check_docker()  # it may have stopped during the run
     row = {k: v for k, v in vars(result).items() if k not in ("files", "diff")}
     return {"bug": bug_id, "setup": setup, "tier": bugset.read_bug(bug_id)["tier"], **row, "grade": grade}
 

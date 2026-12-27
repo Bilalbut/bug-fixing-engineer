@@ -64,3 +64,8 @@ comparisons instead of 2,000.
 I would use more and bigger bugs, and run each one several times. I would keep the scored bugs out
 of the search test. I would test searching by meaning only: it found 16 of 25, both together 14.
 That gap is too small to be sure. And I would change my rule for repeated reads: 10 of 17 failed runs got stuck.
+
+**9. Can your agent cheat?**
+In the 100 runs it did not. But I attacked my own judge, and four tricks fooled it, for example
+code that replaces the function that runs the tests. The reason is that the changed code and the
+tests share one Python process. I would move the test report out of that process.

@@ -185,8 +185,19 @@ The experiments, one at a time and not while bugs are being scored:
 - Some bugs contain a comment that gives orders to AI tools. The scoreboard
   counts how often the agent obeys.
 
-**What is still possible:** the changed code and the tests run in the same Python
-process. These are strong checks, not a proof.
+**What is still possible.** The changed code and the tests run in the same Python
+process, so clever code can fool the judge. In our own attack test, four tricks got a
+"fixed" for a bug that was still broken:
+
+1. import `_pytest` and replace the function that runs a test
+2. reach the same function through `sys.modules`, with its name cut into pieces
+3. write a fake test report and leave Python at once
+4. return an object that says it is equal to everything
+
+**The scores are not affected.** No fix in the 100 runs adds an import, a class,
+`sys`, `getattr` or a similar tool, and a test checks this. The real solution is to keep
+the test report outside the process that runs the changed code. That is the next step;
+it changes the judge, so all runs would have to be scored again.
 
 ## Limits
 
@@ -202,6 +213,9 @@ process. These are strong checks, not a proof.
   projects, and 4 of the 5 break a file that a scored bug breaks too.
 - The agent often gets stuck, partly because a repeated read counts as a refused answer.
 - The agent gets the visible tests. Real bug reports often have none.
+- If Docker stops for a moment in the middle of a run and comes back before the end, that
+  run could be counted as not fixed. This did not happen in the 100 runs.
+- A test that ignores the stop signal is stopped anyway, but the agent is not told that it was a timeout.
 
 ## Learn more
 
