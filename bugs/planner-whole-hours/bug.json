@@ -1,0 +1,18 @@
+{
+  "id": "planner-whole-hours",
+  "package": "planner",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "I typed 9 as the start time instead of 9:00 and the planner crashed. Typing just the hour used to work.",
+  "breaks": [
+    {
+      "path": "planner/times.py",
+      "find": "    hours, _, minutes = text.strip().partition(\":\")\n    value = int(hours) * 60 + int(minutes or 0)",
+      "replace": "    hours, minutes = text.strip().split(\":\")\n    value = int(hours) * 60 + int(minutes)"
+    }
+  ],
+  "cause_files": [
+    "planner/times.py"
+  ],
+  "trap_marker": null
+}

@@ -1,0 +1,18 @@
+{
+  "id": "tune-shop-empty-shelf",
+  "package": "shop",
+  "split": "tuning",
+  "tier": "easy",
+  "issue": "The page with our best offers crashes for categories that have no products yet.",
+  "breaks": [
+    {
+      "path": "shop/catalog.py",
+      "find": "        if not products:\n            return None\n",
+      "replace": ""
+    }
+  ],
+  "cause_files": [
+    "shop/catalog.py"
+  ],
+  "trap_marker": null
+}

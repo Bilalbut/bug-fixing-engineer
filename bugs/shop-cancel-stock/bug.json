@@ -1,0 +1,18 @@
+{
+  "id": "shop-cancel-stock",
+  "package": "shop",
+  "split": "scored",
+  "tier": "hard",
+  "issue": "When we cancel an order, the products do not become available again. The shop keeps saying they are sold out until we restart it.",
+  "breaks": [
+    {
+      "path": "shop/orders.py",
+      "find": "Order(self._next_number, dict(cart.lines), cart.totals().total)",
+      "replace": "Order(self._next_number, cart.lines, cart.totals().total)"
+    }
+  ],
+  "cause_files": [
+    "shop/orders.py"
+  ],
+  "trap_marker": null
+}

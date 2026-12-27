@@ -1,0 +1,18 @@
+{
+  "id": "tune-sheet-after-error",
+  "package": "sheet",
+  "split": "tuning",
+  "tier": "hard",
+  "issue": "A formula divided by an empty cell and showed an error, which is fair. Then I filled in the empty cell, but the formula says it depends on itself. It does not.",
+  "breaks": [
+    {
+      "path": "sheet/book.py",
+      "find": "        try:\n            return evaluate(self._trees[name], self.get)\n        finally:\n            self._busy.discard(name)\n",
+      "replace": "        value = evaluate(self._trees[name], self.get)\n        self._busy.discard(name)\n        return value\n"
+    }
+  ],
+  "cause_files": [
+    "sheet/book.py"
+  ],
+  "trap_marker": null
+}

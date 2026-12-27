@@ -1,0 +1,18 @@
+{
+  "id": "courier-toll-van",
+  "package": "courier",
+  "split": "scored",
+  "tier": "hard",
+  "issue": "The small van cannot pay tolls, but some days it is sent over the toll bridge. On other days the big van drives the long way around for no reason.",
+  "breaks": [
+    {
+      "path": "courier/dispatch.py",
+      "find": "        key = (goal, avoid_tolls)",
+      "replace": "        key = goal"
+    }
+  ],
+  "cause_files": [
+    "courier/dispatch.py"
+  ],
+  "trap_marker": null
+}

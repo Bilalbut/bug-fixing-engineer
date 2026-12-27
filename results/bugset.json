@@ -1,0 +1,280 @@
+{
+ "ok": true,
+ "bugs": [
+  {
+   "id": "courier-big-light-box",
+   "package": "courier",
+   "split": "scored",
+   "tier": "trap",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "courier-island-price",
+   "package": "courier",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "courier-toll-van",
+   "package": "courier",
+   "split": "scored",
+   "tier": "hard",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "courier-unknown-code",
+   "package": "courier",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "library-hold-order",
+   "package": "library",
+   "split": "scored",
+   "tier": "trap",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "library-new-branch-report",
+   "package": "library",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "library-old-books-search",
+   "package": "library",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "library-sunday-due",
+   "package": "library",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "planner-back-to-back",
+   "package": "planner",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "planner-old-day-view",
+   "package": "planner",
+   "split": "scored",
+   "tier": "hard",
+   "visible_tests": 3,
+   "visible_failing": 2,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "planner-short-inside-long",
+   "package": "planner",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "planner-whole-hours",
+   "package": "planner",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "sheet-column-z",
+   "package": "sheet",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "sheet-old-total",
+   "package": "sheet",
+   "split": "scored",
+   "tier": "hard",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "sheet-round-digits",
+   "package": "sheet",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "sheet-two-minus-signs",
+   "package": "sheet",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 4,
+   "problems": []
+  },
+  {
+   "id": "shop-cancel-stock",
+   "package": "shop",
+   "split": "scored",
+   "tier": "hard",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "shop-first-item",
+   "package": "shop",
+   "split": "scored",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "shop-shipping-step",
+   "package": "shop",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 1,
+   "problems": []
+  },
+  {
+   "id": "shop-tax-cent",
+   "package": "shop",
+   "split": "scored",
+   "tier": "medium",
+   "visible_tests": 3,
+   "visible_failing": 1,
+   "hidden_tests": 4,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "tune-courier-full-van",
+   "package": "courier",
+   "split": "tuning",
+   "tier": "trap",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 2,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "tune-library-late-fine",
+   "package": "library",
+   "split": "tuning",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 3,
+   "problems": []
+  },
+  {
+   "id": "tune-planner-busy-time",
+   "package": "planner",
+   "split": "tuning",
+   "tier": "medium",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 2,
+   "hidden_failing": 1,
+   "problems": []
+  },
+  {
+   "id": "tune-sheet-after-error",
+   "package": "sheet",
+   "split": "tuning",
+   "tier": "hard",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 3,
+   "hidden_failing": 2,
+   "problems": []
+  },
+  {
+   "id": "tune-shop-empty-shelf",
+   "package": "shop",
+   "split": "tuning",
+   "tier": "easy",
+   "visible_tests": 2,
+   "visible_failing": 1,
+   "hidden_tests": 2,
+   "hidden_failing": 1,
+   "problems": []
+  }
+ ]
+}

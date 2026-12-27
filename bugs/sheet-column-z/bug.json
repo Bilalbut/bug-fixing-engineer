@@ -1,0 +1,18 @@
+{
+  "id": "sheet-column-z",
+  "package": "sheet",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "A sheet with 25 columns is fine, but as soon as I use one more column the table view stops working.",
+  "breaks": [
+    {
+      "path": "sheet/names.py",
+      "find": "        number, rest = divmod(number - 1, 26)\n        letters = chr(ord(\"A\") + rest) + letters",
+      "replace": "        number, rest = divmod(number, 26)\n        letters = chr(ord(\"A\") + rest - 1) + letters"
+    }
+  ],
+  "cause_files": [
+    "sheet/names.py"
+  ],
+  "trap_marker": null
+}

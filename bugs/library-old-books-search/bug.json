@@ -1,0 +1,18 @@
+{
+  "id": "library-old-books-search",
+  "package": "library",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "Search stopped working after we added some very old books. Whatever we type, we get an error page.",
+  "breaks": [
+    {
+      "path": "library/finder.py",
+      "find": "text = f\"{book.title} {book.author or ''}\".lower()",
+      "replace": "text = (book.title + \" \" + book.author).lower()"
+    }
+  ],
+  "cause_files": [
+    "library/finder.py"
+  ],
+  "trap_marker": null
+}

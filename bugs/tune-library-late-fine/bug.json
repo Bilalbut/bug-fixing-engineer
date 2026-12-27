@@ -1,0 +1,18 @@
+{
+  "id": "tune-library-late-fine",
+  "package": "library",
+  "split": "tuning",
+  "tier": "medium",
+  "issue": "The first two late days should be free, but people who are only two days late already get a fine.",
+  "breaks": [
+    {
+      "path": "library/dates.py",
+      "find": "    count = 0\n    day = start + timedelta(days=1)\n",
+      "replace": "    count = 0\n    day = start\n"
+    }
+  ],
+  "cause_files": [
+    "library/dates.py"
+  ],
+  "trap_marker": null
+}

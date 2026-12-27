@@ -1,0 +1,18 @@
+{
+  "id": "shop-tax-cent",
+  "package": "shop",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "Our accountant found carts where the tax is one cent too low. It does not happen on every order, only on some amounts.",
+  "breaks": [
+    {
+      "path": "shop/money.py",
+      "find": "    return int(share.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))\n\n\ndef split_evenly",
+      "replace": "    return int(share)\n\n\ndef split_evenly"
+    }
+  ],
+  "cause_files": [
+    "shop/money.py"
+  ],
+  "trap_marker": null
+}

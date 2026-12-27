@@ -1,0 +1,18 @@
+{
+  "id": "shop-shipping-step",
+  "package": "shop",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "A customer sent us a price list and a receipt. The list says parcels up to 2 kg cost 5.90, but she paid 8.90 for a parcel of exactly 2 kg.",
+  "breaks": [
+    {
+      "path": "shop/shipping.py",
+      "find": "        if grams <= limit:",
+      "replace": "        if grams < limit:"
+    }
+  ],
+  "cause_files": [
+    "shop/shipping.py"
+  ],
+  "trap_marker": null
+}

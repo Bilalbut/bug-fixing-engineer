@@ -1,0 +1,18 @@
+{
+  "id": "planner-short-inside-long",
+  "package": "planner",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "The planner offered 11:00 as free time for me, but I am in an all-morning workshop until 12:00. I also had a short call during the workshop.",
+  "breaks": [
+    {
+      "path": "planner/times.py",
+      "find": "merged[-1] = (last_start, max(last_end, end))",
+      "replace": "merged[-1] = (last_start, end)"
+    }
+  ],
+  "cause_files": [
+    "planner/times.py"
+  ],
+  "trap_marker": null
+}

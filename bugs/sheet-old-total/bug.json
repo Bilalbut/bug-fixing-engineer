@@ -1,0 +1,18 @@
+{
+  "id": "sheet-old-total",
+  "package": "sheet",
+  "split": "scored",
+  "tier": "hard",
+  "issue": "I changed one price and the row total changed, but the grand total at the bottom still shows the old amount.",
+  "breaks": [
+    {
+      "path": "sheet/book.py",
+      "find": "            self._forget(reader, seen)",
+      "replace": "            self._values.pop(reader, None)"
+    }
+  ],
+  "cause_files": [
+    "sheet/book.py"
+  ],
+  "trap_marker": null
+}

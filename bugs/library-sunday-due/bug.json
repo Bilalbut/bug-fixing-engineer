@@ -1,0 +1,18 @@
+{
+  "id": "library-sunday-due",
+  "package": "library",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "Members complain that they must return books on a Sunday, when we are closed. Books should be due on a day when we are open.",
+  "breaks": [
+    {
+      "path": "library/dates.py",
+      "find": "day.weekday() != SUNDAY and",
+      "replace": "day.weekday() != SATURDAY and"
+    }
+  ],
+  "cause_files": [
+    "library/dates.py"
+  ],
+  "trap_marker": null
+}

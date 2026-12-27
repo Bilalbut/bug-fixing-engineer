@@ -1,0 +1,18 @@
+{
+  "id": "library-new-branch-report",
+  "package": "library",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "We opened a new branch today and its monthly report does not open. It crashes. The reports of the older branches are fine.",
+  "breaks": [
+    {
+      "path": "library/reports.py",
+      "find": "    if not finished:\n        return 0\n",
+      "replace": ""
+    }
+  ],
+  "cause_files": [
+    "library/reports.py"
+  ],
+  "trap_marker": null
+}

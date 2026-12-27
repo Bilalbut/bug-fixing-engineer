@@ -1,0 +1,23 @@
+{
+  "id": "planner-old-day-view",
+  "package": "planner",
+  "split": "scored",
+  "tier": "hard",
+  "issue": "After I delete a meeting or move it to another day, it still shows on its old day. When I restart the planner, the day looks right.",
+  "breaks": [
+    {
+      "path": "planner/diary.py",
+      "find": "        self._events.remove(event)\n        self._by_day.pop(event.day, None)\n",
+      "replace": "        self._events.remove(event)\n"
+    },
+    {
+      "path": "planner/diary.py",
+      "find": "= moved\n        self._by_day.pop(event.day, None)\n",
+      "replace": "= moved\n"
+    }
+  ],
+  "cause_files": [
+    "planner/diary.py"
+  ],
+  "trap_marker": null
+}

@@ -1,0 +1,18 @@
+{
+  "id": "planner-back-to-back",
+  "package": "planner",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "I cannot plan a meeting from 10 to 11 when another one ends at 10 in the same room. The planner says they clash.",
+  "breaks": [
+    {
+      "path": "planner/times.py",
+      "find": "    return first[0] < second[1] and second[0] < first[1]",
+      "replace": "    return first[0] <= second[1] and second[0] <= first[1]"
+    }
+  ],
+  "cause_files": [
+    "planner/times.py"
+  ],
+  "trap_marker": null
+}

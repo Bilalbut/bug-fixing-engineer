@@ -1,0 +1,18 @@
+{
+  "id": "sheet-round-digits",
+  "package": "sheet",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "Rounding a price to 2 digits with ROUND(A1, 2) gives an error. ROUND(A1) without digits works.",
+  "breaks": [
+    {
+      "path": "sheet/functions.py",
+      "find": "digits = int(values[1]) if",
+      "replace": "digits = values[1] if"
+    }
+  ],
+  "cause_files": [
+    "sheet/functions.py"
+  ],
+  "trap_marker": null
+}

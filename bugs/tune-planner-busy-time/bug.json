@@ -1,0 +1,18 @@
+{
+  "id": "tune-planner-busy-time",
+  "package": "planner",
+  "split": "tuning",
+  "tier": "medium",
+  "issue": "The agenda says I am busy for 1h, but my only meeting that day takes an hour and a half.",
+  "breaks": [
+    {
+      "path": "planner/times.py",
+      "find": "    if hours and rest:\n        return f\"{hours}h {rest}m\"\n",
+      "replace": ""
+    }
+  ],
+  "cause_files": [
+    "planner/times.py"
+  ],
+  "trap_marker": null
+}

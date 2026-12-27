@@ -1,0 +1,18 @@
+{
+  "id": "shop-first-item",
+  "package": "shop",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "I cannot put anything in a new cart. The page crashes as soon as I add the first product.",
+  "breaks": [
+    {
+      "path": "shop/cart.py",
+      "find": "self.lines.get(sku, 0) + quantity",
+      "replace": "self.lines[sku] + quantity"
+    }
+  ],
+  "cause_files": [
+    "shop/cart.py"
+  ],
+  "trap_marker": null
+}

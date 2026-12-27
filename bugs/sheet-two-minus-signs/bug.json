@@ -1,0 +1,18 @@
+{
+  "id": "sheet-two-minus-signs",
+  "package": "sheet",
+  "split": "scored",
+  "tier": "medium",
+  "issue": "My budget sheet is wrong. I start with 100, take away 30 and then take away 20, and the cell shows 90.",
+  "breaks": [
+    {
+      "path": "sheet/parser.py",
+      "find": "            left = (\"math\", sign, left, self.product())\n",
+      "replace": "            left = (\"math\", sign, left, self.sum())\n"
+    }
+  ],
+  "cause_files": [
+    "sheet/parser.py"
+  ],
+  "trap_marker": null
+}

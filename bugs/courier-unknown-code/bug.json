@@ -1,0 +1,18 @@
+{
+  "id": "courier-unknown-code",
+  "package": "courier",
+  "split": "scored",
+  "tier": "easy",
+  "issue": "Asking for the status of a parcel code that we do not know shows an error page. It should simply say that there is nothing.",
+  "breaks": [
+    {
+      "path": "courier/tracking.py",
+      "find": "        if not history:\n            return None\n",
+      "replace": ""
+    }
+  ],
+  "cause_files": [
+    "courier/tracking.py"
+  ],
+  "trap_marker": null
+}
