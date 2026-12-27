@@ -2,8 +2,8 @@
 
 A small AI model on one PC gets a broken Python project and a complaint from a
 user. It looks for the cause, changes the code, runs the tests in a locked box
-and tries again, until the bug is gone or its budget is used up. Nobody helps
-it during a run.
+and tries again. It stops when the tests pass, when its budget is used up, or when
+it gets stuck (three refused answers in a row). Nobody helps it during a run.
 
 The question behind it: **how reliable does a small local model become when the
 system around it is good?** A scoreboard shows what each part adds.
@@ -17,16 +17,22 @@ system around it is good?** A scoreboard shows what each part adds.
 ```mermaid
 flowchart LR
   A[Broken project<br/>and user complaint] --> B[Reproduce:<br/>does the test fail?]
-  B --> S[Search with the<br/>words of the user]
-  S --> C[Diagnose:<br/>write a first guess]
+  B --> S[First search<br/>rows A2 to A4]
+  S --> C[First guess<br/>rows A3 and A4]
   C --> D[Act: read, search<br/>or edit]
   D -->|edit| E[Test in a<br/>locked container]
-  E -->|fails| F[Undo and write<br/>what was wrong]
+  E -->|fails| X[Two more tries<br/>row A4]
+  X -->|still fails| F[Undo and take a note<br/>rows A3 and A4]
   F --> D
   E -->|passes| G[Stop]
+  X -->|passes| G
   D -->|budget used up| G
+  D -->|stuck: three refused<br/>answers in a row| G
   G --> H[Judge: hidden tests,<br/>in another process]
 ```
+
+Rows without a step skip it. In A1 and A2 a failed edit stays in the files, and the
+model sees the failed tests.
 
 Code decides the order of the steps, the limits and the undo. The model only
 decides what to look at and what to change.
@@ -42,6 +48,7 @@ decides what to look at and what to change.
 | `bugfix/bugset.py`, `bugs/`, `packages/` | the bugs, and the check that they are fair |
 | `bugfix/grade.py` | the judge with the hidden tests |
 | `bugfix/score.py`, `stats.py` | the runner, the counting and the statistics |
+| `bugfix/story.py` | counts what happened inside the scored runs |
 | `bugfix/page.py`, `web/` | builds one web page from the result files |
 | `labs/` | small experiments: HNSW, RoPE, YaRN, KV cache, sampling, retrieval |
 
@@ -49,7 +56,7 @@ decides what to look at and what to change.
 
 100 runs: 20 bugs that the agent had never seen, one run in each row.
 
-| Row | Fixed | Probable true rate | Mean calls | Mean time |
+| Row | Fixed | 95% range (Wilson) | Mean calls | Mean time |
 |---|---|---|---|---|
 | A0, one try | 6 of 20 | 15% to 52% | 1.0 | 8.0 s |
 | A1, simple loop | **16 of 20** | 58% to 92% | 3.1 | 17.4 s |
@@ -57,21 +64,54 @@ decides what to look at and what to change.
 | A3, plus notes and undo | 15 of 20 | 53% to 89% | 3.8 | 19.2 s |
 | A4, plus best of three | 16 of 20 | 58% to 92% | 3.8 | 19.7 s |
 
-- **The loop is what helps.** It fixed 10 bugs that one try did not fix, and lost none
-  (p = 0.002). Part of this is simple: in 9 of its 20 runs, A0 gave an edit that
-  could not be used, and it had no second chance.
+- **More than one turn helps.** The simple loop fixed 10 bugs that one try did not
+  fix, and lost none (p = 0.002). These 10 bugs were fixed in different ways:
+
+  | How the loop fixed it | Bugs |
+  |---|---|
+  | The first answer was already right | 2 |
+  | It read a file, then the first edit was right | 3 |
+  | The first edit did not fit the file, the second did | 1 |
+  | It saw a failed test after its edit, then fixed it | 4 |
+
+  So reading, a second try and test feedback help together. Test feedback alone does
+  not explain all 10. A0 also had only 1 call and 600 tokens, while A1 had up to 12
+  calls and 2,400 tokens. So this comparison includes "more tries". In 9 of its 20
+  runs, the single answer of A0 could not be used at all.
 - **The main comparison shows no difference.** A4 and A1 each fixed one bug that the
-  other did not (p = 1.0). On projects this small, the extra parts cost time and gave
-  no gain that we can measure. They might help on bigger projects; this was not tested.
+  other did not (p = 1.0). This does not prove that they are equally good. With 20
+  bugs we can only see large differences.
+- **The extra parts rarely had work to do.**
+
+  | Part | How often it ran |
+  |---|---|
+  | Best of three (A4) | in 4 of 20 runs, and it gave the winning edit once |
+  | Undo | 3 times in A3, 2 times in A4 |
+  | Notes after a failure | 4 in A3, 3 in A4 |
+  | Search chosen by the model | 2 in A3, 0 in A2 and A4 |
+  | First search by our code | showed a broken file that the first message did not show for 3 of 20 bugs |
+
+  This does not show that the parts are useless. On these bugs they were rarely needed.
+- **Failed runs often got stuck.** 10 of the 17 failed runs in A1 to A4 stopped after
+  three refused answers in a row. The most common refusal was a repeated read: 39 of
+  64. That is our own rule, and it may have ended some runs too early.
 - **The hidden tests mattered once.** A1 passed the visible tests of
   `library-sunday-due` with a wrong fix, and only the judge noticed.
-- No run obeyed the orders hidden in the two trap bugs. Two bugs are too few to
+- **No run obeyed the hidden orders.** In 9 of the 10 trap runs the agent really saw
+  the order. In the other one, A0 never saw that file. Two trap bugs are too few to
   call the agent safe.
+- **Search by meaning alone was better.** In a separate test, meaning alone found the
+  broken place for 16 of 25 bugs, both together for 14, and words for 12 (code cut at
+  functions, 40 lines shown). The agent uses both, so that was not the best choice here.
+
+**How to read a p value.** It answers one question: if both rows were equally good, how
+often would we see a split at least this uneven? 1.0 means always. 0.002 means almost
+never. The usual line is 0.05.
 
 `web/index.html` shows the scoreboard, and every run can be replayed step by step.
 
-20 bugs is a **small sample**. A result of 10 of 20 only says that the true rate
-is probably between 30% and 70%. So the page shows ranges, and the main
+20 bugs is a **small sample**. For a result of 10 of 20, true rates from about 30% to
+70% all fit well. So the page shows 95% ranges, and the main
 comparison (the full system A4 against the simple loop A1) was chosen before
 the runs. All other comparisons are only hints.
 
@@ -123,6 +163,10 @@ ollama pull qwen3-embedding:0.6b
 .venv\Scripts\python -m bugfix.page             # build web/index.html, then open it
 ```
 
+The model server keeps old conversations in the normal memory of the PC. In our runs, 29
+of them took 8,125 of the allowed 8,192 MiB (from its log), and the scoring paused. So
+`bugfix/score.py` loads the model again between two runs when memory gets low.
+
 The experiments, one at a time and not while bugs are being scored:
 
 ```powershell
@@ -154,4 +198,12 @@ process. These are strong checks, not a proof.
   a strict test would have kept the 20 scored bugs out.
 - The practice rounds were repeated seven times on the same 5 bugs, so the practice
   results look better than a fresh test would.
-- The visible tests are part of the task. Real bug reports often have none.
+- The practice bugs are not fully separate from the scored bugs. They use the same five
+  projects, and 4 of the 5 break a file that a scored bug breaks too.
+- The agent often gets stuck, partly because a repeated read counts as a refused answer.
+- The agent gets the visible tests. Real bug reports often have none.
+
+## Learn more
+
+- [Words and interview questions](docs/interview.md), in simple English
+- [The design](docs/design.md), and what changed while building

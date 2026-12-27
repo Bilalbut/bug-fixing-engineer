@@ -220,3 +220,30 @@ No pass rate is required. A weak score honestly shown is acceptable.
 
 **Cut in this order:** cross-run memory demo (already left out; list it as future work), sampling lab, fixed-line chunk comparison, A2 row, A3 row, HNSW parameter sweep (keep one setting).
 **Never cut:** sandbox, bug check, separate grader, A0/A1/A4, traces, page number check. Label cut rows "not run".
+
+## What changed while building, and why
+
+The text above is the approved plan. This table shows where the finished project is different.
+
+| Change | Why |
+|---|---|
+| Our code always does one search at the start (A2 to A4) | In practice the model never searched by itself. So A2 mostly measures one automatic search. |
+| The first message also shows files that the test imports | The error text can miss the file with the cause. |
+| An edit that makes more visible tests pass is kept, not undone | Some bugs need two edits. |
+| Repeated reads are refused, and reading is not offered for one turn after that | The model read the same lines again and again. The price: a refused read counts toward "stuck". |
+| Thoughts and notes are limited to 600 characters | Long thoughts used up the tokens, and the answer was cut off. |
+| The two extra tries of best of three may only edit | They should give another answer, not start a new investigation. |
+| No note after a failure when fewer than 2 calls are left | A note is useless when no call is left to act on it. |
+| The judge also needs the visible tests to pass, and looks for more signs of cheating | A fix that breaks a visible test is not a fix. |
+| Every judge works in its own folder, and a missing test file is an error | In practice round 5 a right fix was counted as wrong. The likely cause was a test run that used the same folder. This was not proven. |
+| Time limits inside and outside the container, and at most 64 processes | One limit can fail. The outer one catches that. |
+| The diary has extra steps: first message, search and first guess | Then the page can show the whole run. |
+| The page also shows the practice rounds | A reader can see all tries, also the bad ones. |
+| All labs except `context` ran before the scoring | They do not need the scores. The search lab used the texts of all 25 bugs, and its counts were seen before the freeze. The search settings were not changed after that. |
+| The runner loads the model again between runs when memory gets low | The model server kept old conversations in memory, up to 8 GB, and the scoring paused. This was added during scoring, between runs. The agent did not change. |
+| `bugfix/story.py` counts what happened inside the runs | The scoreboard alone did not explain why a row won. |
+| More code than planned | Mostly checks, the page and the labs. |
+
+**The real freeze is commit `97a2bfa`.** The message of `a979a66` also says "freeze", but
+three more practice rounds followed it. All 100 scored runs have the version `a50ce1b63554`,
+which belongs to `97a2bfa`.
