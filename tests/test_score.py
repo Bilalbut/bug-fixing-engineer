@@ -122,3 +122,15 @@ def test_ac15_summary_and_traces_match_the_runs():
     assert score.summarize(runs) == saved
     for run in runs:
         assert (score.RESULTS / "traces" / f"{run['bug']}-{run['setup']}.jsonl").exists()
+
+
+def test_the_model_is_reloaded_only_when_memory_is_low(monkeypatch):
+    calls = []
+    memory = iter([5.0, 5.0, 1.0, 5.0, 5.0])
+    monkeypatch.setattr(score, "free_gb", lambda: next(memory))
+    monkeypatch.setattr(score.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(score.llm, "post", lambda path, body: calls.append(body["keep_alive"]))
+    score.wait_for_memory()
+    assert calls == []
+    score.wait_for_memory()
+    assert calls == [0, "10m"]

@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from bugfix import agent, bugset, search
+from bugfix import agent, bugset, llm, search
 from bugfix.llm import OllamaFault
 from bugfix.sandbox import SandboxFault
 from bugfix.stats import mcnemar, wilson
@@ -28,6 +28,7 @@ MAIN = ("A4", "A1")
 # Files that can change how the agent behaves or how it is judged.
 FROZEN = ["llm", "sandbox", "workspace", "search", "context", "prompts", "agent", "bugset", "grade"]
 FREE_GB = 0.5
+RELOAD_BELOW_GB = 2.0
 
 
 class Paused(Exception):
@@ -84,8 +85,21 @@ def free_gb():
     return status.free / 2**30
 
 
+def reload_model():
+    """The model server keeps old conversations in memory, up to 8 GB. A reload clears them.
+
+    This happens between two runs, so it is not part of the time of a run.
+    """
+    for body in ({"keep_alive": 0}, {"keep_alive": "10m", "options": {"num_ctx": llm.CONTEXT_TOKENS}}):
+        llm.post("/api/generate", {"model": llm.MODEL, **body})
+        time.sleep(3)
+    print(f"model reloaded to clear its old conversations, {free_gb():.1f} GB free", flush=True)
+
+
 def wait_for_memory(seconds=60):
     """Two models are loaded, so memory is tight. Stop rather than swap."""
+    if free_gb() < RELOAD_BELOW_GB:
+        reload_model()
     for _ in range(seconds // 5):
         if free_gb() >= FREE_GB:
             return
