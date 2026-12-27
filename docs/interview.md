@@ -62,5 +62,5 @@ comparisons instead of 2,000.
 
 **8. What would you do differently?**
 I would use more and bigger bugs, and run each one several times. I would keep the scored bugs out
-of the search test. I would search by meaning only, because it did better than both together, 16
-against 14 of 25. And I would change my rule for repeated reads: 10 of 17 failed runs got stuck.
+of the search test. I would test searching by meaning only: it found 16 of 25, both together 14.
+That gap is too small to be sure. And I would change my rule for repeated reads: 10 of 17 failed runs got stuck.
