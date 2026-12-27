@@ -81,6 +81,8 @@ def run_tests(folder, test_file, timeout=10):
     )
     code, output, timed_out = run_command(folder, command, timeout + DOCKER_SECONDS)
     text, _, report = output.rpartition(mark)
+    if code == 4 and "file or directory not found" in text:
+        raise SandboxFault("the test file did not arrive in the container")
     passed, failed = read_report(report)
     timed_out = timed_out or code == 124
     if timed_out:

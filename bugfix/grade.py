@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import sys
+import uuid
 from dataclasses import asdict, dataclass
 
 from bugfix.bugset import BUGS, broken_files, read_bug, test_names
@@ -51,7 +52,8 @@ def run_file(bug_id, kind, files):
     """Run one test file against the patch. Return (all ok, passed, total)."""
     source = (BUGS / bug_id / f"{kind}_test.py").read_text(encoding="utf-8")
     names = test_names(source)
-    folder = ROOT / "var" / "grade" / bug_id
+    # A folder of its own, so two judges at the same time cannot disturb each other.
+    folder = ROOT / "var" / "grade" / f"{bug_id}-{uuid.uuid4().hex[:8]}"
     build_folder(folder, {**files, f"test_{kind}.py": source})
     try:
         result = run_tests(folder, f"test_{kind}.py")

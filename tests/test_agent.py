@@ -146,7 +146,7 @@ def test_the_same_lines_are_not_shown_twice(play):
 def test_reflection_undoes_an_edit_that_did_not_help(smart_run):
     result, _, events = smart_run("A3")
     kinds = [e["type"] for e in events]
-    assert kinds[:4] == ["start", "test", "seed", "llm"] and "diagnosis" in kinds
+    assert kinds[:6] == ["start", "test", "seed", "search", "llm", "diagnosis"]
     assert result.undos == result.edits > 0
     assert result.diff == ""
 

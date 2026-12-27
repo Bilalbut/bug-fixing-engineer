@@ -1,0 +1,26 @@
+{
+ "bug": "tune-library-late-fine",
+ "rows": [
+  {
+   "temperature": 0.2,
+   "samples": 6,
+   "usable": 3,
+   "different": 5,
+   "tests_pass": 2
+  },
+  {
+   "temperature": 0.7,
+   "samples": 6,
+   "usable": 3,
+   "different": 6,
+   "tests_pass": 3
+  },
+  {
+   "temperature": 1.0,
+   "samples": 6,
+   "usable": 4,
+   "different": 5,
+   "tests_pass": 4
+  }
+ ]
+}

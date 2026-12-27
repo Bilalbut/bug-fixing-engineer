@@ -32,6 +32,7 @@ def read_traces(folder):
 def collect(results=RESULTS):
     """Put all result files into one object for the page."""
     rounds = sorted(path for path in (results / "tuning").glob("*") if path.is_dir())
+    notes = read_json(results / "tuning" / "notes.json") or {}
     traces = read_traces(results / "traces")
     if rounds:  # the last practice round used the same code as the scored runs
         traces.update(read_traces(rounds[-1] / "traces"))
@@ -39,7 +40,7 @@ def collect(results=RESULTS):
         "summary": read_json(results / "summary.json"),
         "bugset": read_json(results / "bugset.json"),
         "runs": read_runs(results / "runs.jsonl"),
-        "tuning": [{"name": r.name, "runs": read_runs(r / "runs.jsonl")} for r in rounds],
+        "tuning": [{"name": r.name, "note": notes.get(r.name, ""), "runs": read_runs(r / "runs.jsonl")} for r in rounds],
         "labs": {name: read_json(results / "labs" / f"{name}.json") for name in LABS},
         "traces": traces,
     }
@@ -61,7 +62,7 @@ def show(value, style):
     if value is None:
         return MISSING
     if style == "pct":
-        return f"{value * 100:.0f}%"
+        return f"{value * 100:.1f}%"
     if isinstance(value, int) and not isinstance(value, bool):
         return f"{value:,}"
     return str(value)

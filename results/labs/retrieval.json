@@ -1,0 +1,55 @@
+{
+ "rows": [
+  {
+   "cut": "functions",
+   "mode": "words",
+   "hits": 12,
+   "total": 25,
+   "lines_shown": 34,
+   "hits_same_amount": 12
+  },
+  {
+   "cut": "functions",
+   "mode": "vectors",
+   "hits": 16,
+   "total": 25,
+   "lines_shown": 32,
+   "hits_same_amount": 16
+  },
+  {
+   "cut": "functions",
+   "mode": "hybrid",
+   "hits": 13,
+   "total": 25,
+   "lines_shown": 33,
+   "hits_same_amount": 14
+  },
+  {
+   "cut": "lines",
+   "mode": "words",
+   "hits": 18,
+   "total": 25,
+   "lines_shown": 91,
+   "hits_same_amount": 11
+  },
+  {
+   "cut": "lines",
+   "mode": "vectors",
+   "hits": 19,
+   "total": 25,
+   "lines_shown": 79,
+   "hits_same_amount": 12
+  },
+  {
+   "cut": "lines",
+   "mode": "hybrid",
+   "hits": 20,
+   "total": 25,
+   "lines_shown": 89,
+   "hits_same_amount": 13
+  }
+ ],
+ "k": 5,
+ "fixed_lines": 20,
+ "same_amount": 40
+}

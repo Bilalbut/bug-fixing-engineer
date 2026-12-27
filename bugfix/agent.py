@@ -1,6 +1,6 @@
 """The agent. Code decides the stages and limits, the model decides what to do in them.
 
-REPRODUCE -> SEED -> (DIAGNOSE) -> ACT -> TEST -> (UNDO + REFLECT) -> ACT ... -> FINISH
+REPRODUCE -> SEED -> (SEARCH) -> (DIAGNOSE) -> ACT -> TEST -> (UNDO + REFLECT) -> ACT ... -> FINISH
 """
 
 import json
@@ -56,6 +56,7 @@ class RunResult:
     invalid: int = 0
     undos: int = 0
     edits: int = 0
+    searches: int = 0
     compactions: int = 0
     extra_rounds: int = 0
     seconds: float = 0.0
@@ -117,6 +118,8 @@ class Agent:
         try:
             self.reproduce()
             self.seed()
+            if self.config.search:
+                self.first_search()
             if self.config.reflect:
                 self.diagnose()
             while True:
@@ -153,6 +156,12 @@ class Agent:
         # The last file in a traceback is where it crashed, so it goes first.
         names = in_traceback[::-1] + imported
         return [n for n in dict.fromkeys(names) if n in self.workspace.files]
+
+    def first_search(self):
+        """Search with the words of the user. The model often forgets to search by itself."""
+        text = self.search_code(self.task.issue)
+        self.trace.write("SEARCH", "search", query=self.task.issue, text=text)
+        self.context.append("user", f"{prompts.FIRST_SEARCH}\n{text}")
 
     def diagnose(self):
         self.context.append("user", prompts.ASK_DIAGNOSIS)
@@ -300,6 +309,7 @@ class Agent:
     def search_code(self, query):
         if not query.strip():
             raise Refused("the query is empty")
+        self.result.searches += 1
         hits = Index(self.workspace.files).search(query, k=5)
         self.memory.reads.append(f"search '{query[:60]}'")
         blocks = []

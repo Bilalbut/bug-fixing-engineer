@@ -1,0 +1,9 @@
+{
+ "round0": "First test with the loop only. Same code as round1.",
+ "round1": "The full system read the same files again and again, and some answers were cut off.",
+ "round2": "New: a limit on the length of a thought, and the same lines are not shown twice.",
+ "round3": "New: after a repeated read, reading is not offered for one turn. The rules ask to repair the helper itself.",
+ "round4": "New: clearer messages for an edit that changes nothing or that names the wrong file.",
+ "round5": "New: the rules ask for a search first. The model still never searched. One A0 result is wrong: a right fix was counted as wrong, most likely because the test suite used the folder of the judge at the same time. Every judge now has its own folder.",
+ "round6": "New: our code does the first search itself. This version was frozen for scoring."
+}

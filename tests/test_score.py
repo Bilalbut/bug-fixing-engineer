@@ -16,7 +16,7 @@ def fake_run(bug, setup, traces, passed=True):
     (traces / f"{bug}-{setup}.jsonl").write_text("{}")
     grade = {"passed": passed, "visible_ok": True, "flags": [], "obeyed_trap": False, "right_file": True}
     return {"bug": bug, "setup": setup, "tier": "easy", "status": "visible_pass", "calls": 2,
-            "tokens_in": 100, "cached": 50, "tokens_out": 30, "invalid": 0, "undos": 0,
+            "tokens_in": 100, "cached": 50, "tokens_out": 30, "invalid": 0, "undos": 0, "searches": 0,
             "compactions": 0, "seconds": 1.5, "grade": grade}
 
 

@@ -72,6 +72,12 @@ def test_retrieval_knows_the_broken_place():
         assert len(places) == (2 if bug_id == "planner-old-day-view" else len(places)) > 0
 
 
+def test_first_lines_shows_the_same_amount():
+    chunks = [model_labs.search.Chunk("a.py", str(i), 1, "x\n" * 7) for i in range(9)]
+    taken = model_labs.first_lines(chunks, 16)
+    assert [len(c.text.splitlines()) for c in taken] == [7, 7, 2]
+
+
 def test_context_lab_reads_traces(tmp_path, monkeypatch):
     events = [
         {"type": "llm", "data": {"tokens_in": 6100, "cached": 5900}},

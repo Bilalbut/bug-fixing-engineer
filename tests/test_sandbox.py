@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from bugfix.sandbox import run_command, run_tests
+from bugfix.sandbox import SandboxFault, run_command, run_tests
 
 
 def write_test(folder, code):
@@ -69,6 +69,11 @@ def test_ac3_a_hanging_container_is_killed(tmp_path):
     code, _, timed_out = run_command(tmp_path, "sleep 60", timeout=3)
     assert timed_out and code == 124
     assert left_over_containers() == []
+
+
+def test_a_missing_test_file_is_a_fault_and_not_a_failed_test(tmp_path):
+    with pytest.raises(SandboxFault):
+        run_tests(tmp_path, "test_visible.py")
 
 
 def test_results_are_read_from_the_report(tmp_path):

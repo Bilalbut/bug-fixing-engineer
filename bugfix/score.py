@@ -186,6 +186,7 @@ def count_setup(runs):
         "mean_seconds": mean("seconds"),
         "cached_share": round(sum(r["cached"] for r in runs) / tokens_in, 4) if tokens_in else 0,
         "invalid": sum(r["invalid"] for r in runs),
+        "searches": sum(r["searches"] for r in runs),
         "undos": sum(r["undos"] for r in runs),
         "compactions": sum(r["compactions"] for r in runs),
     }

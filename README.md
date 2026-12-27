@@ -17,7 +17,8 @@ system around it is good?** A scoreboard shows what each part adds.
 ```mermaid
 flowchart LR
   A[Broken project<br/>and user complaint] --> B[Reproduce:<br/>does the test fail?]
-  B --> C[Diagnose:<br/>write a first guess]
+  B --> S[Search with the<br/>words of the user]
+  S --> C[Diagnose:<br/>write a first guess]
   C --> D[Act: read, search<br/>or edit]
   D -->|edit| E[Test in a<br/>locked container]
   E -->|fails| F[Undo and write<br/>what was wrong]
@@ -58,7 +59,7 @@ the runs. All other comparisons are only hints.
 |---|---|
 | A0 | one try, no feedback |
 | A1 | a loop: read, edit, see the test result |
-| A2 | code search |
+| A2 | code search: one search by our code at the start, more if the model asks |
 | A3 | a first guess, notes after a failure, undo |
 | A4 | best of three edits |
 
@@ -128,4 +129,9 @@ process. These are strong checks, not a proof.
 - Small sample, small made-up projects, one run for each bug and row.
 - One model on one PC. The answers of the model can differ a little between runs.
 - The bugs were made by hand and are simpler than most real ones.
+- The search experiment used the user texts of all 25 bugs, and its counts were seen
+  before the agent was frozen. The search settings were not changed after that, but
+  a strict test would have kept the 20 scored bugs out.
+- The practice rounds were repeated seven times on the same 5 bugs, so the practice
+  results look better than a fresh test would.
 - The visible tests are part of the task. Real bug reports often have none.

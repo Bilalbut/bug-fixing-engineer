@@ -67,6 +67,7 @@ def test_ac11_replace_a_whole_function(work):
     ({"search": "def has_rooms(self):\n    pass", "replace": "x"}, "closest"),
     ({"search": "  ", "replace": "x"}, "empty"),
     ({"search": "return found", "replace": "return found"}, "changes nothing"),
+    ({"search": "raise NoRoute(", "replace": "raise ValueError("}, "it is in courier/roads.py"),
     ({"name": "nothing", "code": "def nothing(): pass"}, "found 0"),
     ({"name": "fill", "code": "def other(): pass"}, "exactly one function"),
     ({"name": "fill", "code": "def fill(:"}, "invalid Python"),

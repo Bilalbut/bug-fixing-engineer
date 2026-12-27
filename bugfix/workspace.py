@@ -66,12 +66,14 @@ class Workspace:
         """Apply {"path", "search", "replace"} or {"path", "name", "code"}."""
         try:
             name = self.check_path(edit["path"])
+            self.check_right_file(name, edit)
             if "code" in edit:
                 new, how = swap_function(self.files[name], edit["name"], edit["code"])
             else:
                 new, how = swap_text(self.files[name], edit["search"], edit["replace"])
             if new == self.files[name]:
-                raise Refused("this edit changes nothing")
+                raise Refused("this edit changes nothing, because the old and the new text are the same. "
+                              "The new text must hold your repair")
             ast.parse(new)
         except Refused as error:
             return EditResult(False, str(error))
@@ -79,6 +81,14 @@ class Workspace:
             return EditResult(False, f"the edit makes invalid Python: {error}")
         self._write(name, new)
         return EditResult(True, f"edited {name}", how)
+
+    def check_right_file(self, name, edit):
+        """A good edit for the wrong file is a common mistake, so name the right file."""
+        text = edit.get("search", "").strip()
+        if text and text not in self.files[name]:
+            others = [other for other, source in self.files.items() if text in source]
+            if others:
+                raise Refused(f"this text is not in {name}, it is in {', '.join(others)}")
 
     def _write(self, name, text):
         self.files[name] = text

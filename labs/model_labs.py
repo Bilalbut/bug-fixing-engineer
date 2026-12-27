@@ -19,8 +19,10 @@ from bugfix.trace import ROOT, Trace, read_trace
 from labs.hnsw import save
 
 SAMPLING_BUG = "tune-library-late-fine"
+SAMPLING_FILES = ("library/fines.py", "library/dates.py")
 SAMPLES = 6
 FIXED_LINES = 20
+SAME_AMOUNT = 40  # lines of code, for a fair comparison of small and large pieces
 
 
 # --- facts -----------------------------------------------------------------
@@ -91,19 +93,21 @@ def sampling():
     trace = Trace(ROOT / "var" / "labs" / "sampling.jsonl", "sampling")
     rows = []
     for temperature in (agent.NORMAL_TEMPERATURE, *agent.EXTRA_TEMPERATURES):
-        keys, good, usable = set(), 0, 0
+        answers, good, usable = set(), 0, 0
         for number in range(SAMPLES):
             worker = agent.Agent(task, agent.SETUPS["A1"], trace, llm.chat, run_tests)
             worker.workspace.restore(bugset.broken_files(bugset.read_bug(SAMPLING_BUG)))
             messages = question(worker)
             reply = llm.chat(messages, prompts.action_schema(["edit"]), temperature, 1000 + number, 600)
-            if reply.data is None or not worker.workspace.apply(reply.data).ok:
+            if reply.data is None:  # the answer was too long and got cut off
+                continue
+            answers.add(agent.edit_key(reply))
+            if not worker.workspace.apply(reply.data).ok:
                 continue
             usable += 1
-            keys.add(worker.workspace.diff())
             good += worker.is_fixed(worker.test("TEST"))
         rows.append({"temperature": temperature, "samples": SAMPLES, "usable": usable,
-                     "different": len(keys), "tests_pass": good})
+                     "different": len(answers), "tests_pass": good})
         print(rows[-1], flush=True)
     trace.close()
     save("sampling", {"bug": SAMPLING_BUG, "rows": rows})
@@ -111,12 +115,11 @@ def sampling():
 
 
 def question(worker):
-    """The seed message plus the file with the cause, so an edit is possible."""
+    """The seed message plus the two files that matter, so a good edit is possible."""
     if not hasattr(question, "messages"):
         worker.reproduce()
         worker.seed()
-        path = bugset.read_bug(SAMPLING_BUG)["cause_files"][0]
-        text = worker.read_file({"path": path, "start": 1, "end": 80})
+        text = "\n".join(worker.read_file({"path": path, "start": 1, "end": 80}) for path in SAMPLING_FILES)
         question.messages = worker.context.messages() + [{"role": "user", "content": text}]
     return question.messages
 
@@ -152,20 +155,36 @@ def is_hit(chunks, places):
                for c in chunks for path, line in places)
 
 
+def first_lines(chunks, limit):
+    """Take results until this many lines are shown. The last one can be cut."""
+    taken = []
+    for chunk in chunks:
+        lines = chunk.text.splitlines()[:limit]
+        if lines:
+            taken.append(search.Chunk(chunk.path, chunk.name, chunk.start, "\n".join(lines)))
+        limit -= len(lines)
+    return taken
+
+
 def retrieval(bug_ids=None):
     """Search with the words of the user. Is the broken place in the first five?"""
     bug_ids = bug_ids or bugset.bug_ids()
     rows = []
     for cut, chunker in (("functions", search.chunks_by_function), ("lines", chunks_by_lines)):
         for mode in ("words", "vectors", "hybrid"):
-            hits = 0
+            hits, fair_hits, lines = 0, 0, 0
             for bug_id in bug_ids:
                 bug = bugset.read_bug(bug_id)
                 index = search.Index(bugset.broken_files(bug), chunker)
-                hits += is_hit(index.search(bug["issue"], 5, mode), broken_places(bug))
-            rows.append({"cut": cut, "mode": mode, "hits": hits, "total": len(bug_ids)})
+                ranked = index.search(bug["issue"], len(index.chunks), mode)
+                places = broken_places(bug)
+                hits += is_hit(ranked[:5], places)
+                lines += sum(len(c.text.splitlines()) for c in ranked[:5])
+                fair_hits += is_hit(first_lines(ranked, SAME_AMOUNT), places)
+            rows.append({"cut": cut, "mode": mode, "hits": hits, "total": len(bug_ids),
+                         "lines_shown": round(lines / len(bug_ids)), "hits_same_amount": fair_hits})
             print(rows[-1], flush=True)
-    save("retrieval", {"rows": rows, "k": 5, "fixed_lines": FIXED_LINES})
+    save("retrieval", {"rows": rows, "k": 5, "fixed_lines": FIXED_LINES, "same_amount": SAME_AMOUNT})
     return rows
 
 

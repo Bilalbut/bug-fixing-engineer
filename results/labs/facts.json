@@ -1,0 +1,17 @@
+{
+ "model": "qwen3.5:9b",
+ "quantization": "Q4_K_M",
+ "parameters": "9.0B",
+ "layers": 32,
+ "attention_layers": 8,
+ "trained_context": 262144,
+ "used_context": 8192,
+ "rope_base": 10000000,
+ "rope_dimensions": 64,
+ "kv_bytes_per_token": 32768,
+ "kv_mb_at_used_context": 256.0,
+ "kv_mb_if_all_layers": 1024.0,
+ "compact_above": 6000,
+ "never_above": 7300,
+ "embed_model": "qwen3-embedding:0.6b"
+}

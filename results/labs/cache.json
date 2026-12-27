@@ -1,0 +1,28 @@
+{
+ "calls": [
+  {
+   "name": "first time",
+   "tokens_in": 3790,
+   "cached": 0,
+   "read_ms": 1934
+  },
+  {
+   "name": "same text again",
+   "tokens_in": 3790,
+   "cached": 3786,
+   "read_ms": 113
+  },
+  {
+   "name": "one turn added at the end",
+   "tokens_in": 3814,
+   "cached": 3786,
+   "read_ms": 179
+  },
+  {
+   "name": "first word changed",
+   "tokens_in": 3814,
+   "cached": 0,
+   "read_ms": 1815
+  }
+ ]
+}

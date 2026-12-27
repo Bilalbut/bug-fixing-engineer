@@ -1,11 +1,22 @@
 import json
 
+import numpy as np
 import pytest
 
-from bugfix import bugset
+from bugfix import bugset, llm, search
 from bugfix.llm import Reply
 from bugfix.sandbox import TestResult
 from bugfix.trace import Trace, read_trace
+
+
+@pytest.fixture(autouse=True)
+def fake_embeddings(monkeypatch):
+    """Fake numbers instead of the real embedding model, and never saved to disk."""
+    def vectors(texts):
+        return np.array([np.random.default_rng(len(text)).normal(size=8) for text in texts])
+
+    monkeypatch.setattr(search, "embed_saved", vectors)
+    monkeypatch.setattr(llm, "embed", vectors)
 
 
 @pytest.fixture

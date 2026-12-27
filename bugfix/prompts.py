@@ -27,7 +27,7 @@ LOOP_ACTIONS = """
 The tests run by themselves after every edit, and you get the result. You have {calls} answers in total, so do not read more than you need."""
 
 SEARCH_ACTION = """
-- search_code: find functions by words or by meaning. The query is a few words about what the code does."""
+- search_code: find functions by words or by meaning. The query is a few words about what the code does. A first search with the words of the user is already done for you."""
 
 NOTES = """
 At some moments you are asked for a note instead of an action. Then answer with the note only."""
@@ -129,6 +129,7 @@ def seed_text(issue, files, test_name, test_text, output, first_files):
     return "\n\n".join(parts)
 
 
+FIRST_SEARCH = "A search with the words of the user found these places. The cause may be here, or not:"
 ASK_DIAGNOSIS = "Before you act, write a short first guess: what goes wrong, the likely cause, and the file to check. You may change your mind later."
 ASK_ACTION = "Now choose your next action."
 ASK_REFLECTION = "Write a short note: what failed, which assumption was wrong, and what you will try next."

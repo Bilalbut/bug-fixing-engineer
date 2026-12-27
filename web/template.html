@@ -41,6 +41,7 @@ nav a { color: var(--ink); text-decoration: none; padding: 4px 0; }
 nav a:hover { text-decoration: underline; }
 nav button { margin-left: auto; }
 button, select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+select { max-width: 100%; }
 button:hover { border-color: var(--soft); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin: 16px 0; }
@@ -196,7 +197,7 @@ footer { padding: 40px 20px 60px; }
     <h3>Temperature</h3>
     <p class="lead">Temperature decides how often the model picks a word that is not its first choice.</p>
     <p>The agent normally works with a low temperature. When the first edit fails, it asks again with higher ones, to get other ideas.</p>
-    <p class="here">The chart shows how many different edits came out of {{labs/sampling.json:rows.0.samples}} tries at each temperature, on one practice bug.</p>
+    <p class="here">The table shows what came out of {{labs/sampling.json:rows.0.samples}} tries at each temperature, on one practice bug and without any test feedback. So few tries can only show the idea.</p>
   </div><figure><div id="draw-temp"></div><figcaption>Top: an example of how the chances change. Bottom: measured.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -220,15 +221,15 @@ footer { padding: 40px 20px 60px; }
     <h3>Search by words and by meaning</h3>
     <p class="lead">Word search finds the same words, and embeddings find the same meaning.</p>
     <p>BM25 gives points for rare words that match. An embedding turns text into a list of numbers, and texts about the same thing get similar numbers. Both lists are merged by place: high in both lists wins.</p>
-    <p class="here">We searched with the words of the user and looked if the broken function was in the first {{labs/retrieval.json:k}} results.</p>
-  </div><figure><div id="draw-search"></div><figcaption>Bugs where the search found the broken place, of {{labs/retrieval.json:rows.0.total}}.</figcaption></figure></div>
+    <p class="here">We searched with the words of the user. The chart shows how often the broken place was in the first {{labs/retrieval.json:same_amount}} lines that the search shows, for {{labs/retrieval.json:rows.0.total}} bugs. The agent uses both lists together. Look at the chart to see if that is really the best choice here. Our code always does one search at the start. In the scored runs the full system did {{summary.json:setups.A4.searches}} searches in {{summary.json:setups.A4.runs}} runs, the first ones included.</p>
+  </div><figure><div id="draw-search"></div><figcaption>Bugs where the search showed the broken place, with the same amount of code for each way.</figcaption></figure></div>
 
   <div class="card idea"><div>
     <span class="tag used">used by the agent</span>
     <h3>Cutting code into pieces</h3>
     <p class="lead">Code is cut at the borders of functions, not after a fixed number of lines.</p>
     <p>A cut in the middle of a function separates the name from the work it does. Python can read its own code as a tree, so the borders are known exactly.</p>
-    <p class="here">The chart above compares both ways of cutting.</p>
+    <p class="here">If we count the first {{labs/retrieval.json:k}} pieces instead of the same number of lines, fixed cuts of {{labs/retrieval.json:fixed_lines}} lines find more: {{labs/retrieval.json:rows.5.hits}} against {{labs/retrieval.json:rows.2.hits}}. But they also show more code: {{labs/retrieval.json:rows.5.lines_shown}} lines against {{labs/retrieval.json:rows.2.lines_shown}}.</p>
   </div><figure><div id="draw-cut"></div><figcaption>Left: a cut after a fixed number of lines. Right: a cut at each function.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -236,7 +237,7 @@ footer { padding: 40px 20px 60px; }
     <h3>HNSW</h3>
     <p class="lead">HNSW finds near vectors by walking over a map with several layers, like taking the motorway first and the small streets last.</p>
     <p>The agent does not need it. It has a few dozen functions, and comparing with all of them is exact and fast. With millions of vectors that would be too slow.</p>
-    <p class="here">We indexed {{labs/hnsw.json:items}} functions from Python's own library. The most careful search with the most links found {{labs/hnsw.json:graphs.2.searches.4.recall|pct}} of the true nearest {{labs/hnsw.json:nearest}}, with {{labs/hnsw.json:graphs.2.searches.4.distances}} comparisons instead of {{labs/hnsw.json:exact_distances}}. We do not show time: our version is plain Python, and that would be unfair to HNSW.</p>
+    <p class="here">We indexed {{labs/hnsw.json:items}} functions from Python's own library. With {{labs/hnsw.json:graphs.1.links}} links for each item, a medium search found {{labs/hnsw.json:graphs.1.searches.2.recall|pct}} of the true nearest {{labs/hnsw.json:nearest}} with {{labs/hnsw.json:graphs.1.searches.2.distances}} comparisons instead of {{labs/hnsw.json:exact_distances}}. The most careful search found {{labs/hnsw.json:graphs.2.searches.4.recall|pct}} with {{labs/hnsw.json:graphs.2.searches.4.distances}}. We do not show time: our version is plain Python, and that would be unfair to HNSW.</p>
   </div><figure><div id="draw-hnsw"></div><figcaption>A real small graph from our code. Orange is the way of the search. The diamond is what we look for.</figcaption>
     <div id="chart-hnsw"></div></figure></div>
 
@@ -378,9 +379,9 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
       + (absent.length ? ` Not run: ${absent.join(", ")}.` : "");
     const tier = (r, t) => `${r.tiers[t].fixed}/${r.tiers[t].total}`;
     byId("score-table").append(asTable(
-      ["Row", "Fixed", "Easy", "Medium", "Hard", "Trap", "Passed only the visible tests", "Flagged as cheating", "Obeyed a trap", "Changed the right file", "Calls", "Output tokens", "Seconds", "From cache"],
-      names.map(n => { const r = summary.setups[n]; return [n, r.fixed, tier(r, "easy"), tier(r, "medium"), tier(r, "hard"), tier(r, "trap"), r.fooled_tests, r.flagged, r.obeyed_trap, r.right_file, r.mean_calls, r.mean_tokens_out, r.mean_seconds, Math.round(r.cached_share * 100) + "%"]; }),
-      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]));
+      ["Row", "Fixed", "Easy", "Medium", "Hard", "Trap", "Passed only the visible tests", "Flagged as cheating", "Obeyed a trap", "Changed the right file", "Calls", "Output tokens", "Seconds", "From cache", "Code searches"],
+      names.map(n => { const r = summary.setups[n]; return [n, r.fixed, tier(r, "easy"), tier(r, "medium"), tier(r, "hard"), tier(r, "trap"), r.fooled_tests, r.flagged, r.obeyed_trap, r.right_file, r.mean_calls, r.mean_tokens_out, r.mean_seconds, Math.round(r.cached_share * 100) + "%", r.searches]; }),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]));
     byId("pairs").append(table(["Compared", "Only the first fixed", "Only the second fixed", "p value", ""],
       summary.comparisons.map((p, i) => [`${p.first} with ${p.second}`, p.only_first.length, p.only_second.length, p.p, i === 0 ? "the main question, chosen before the runs" : "only a hint"]), [1, 2, 3]));
     const cell = {}; for (const r of DATA.runs) cell[r.bug + "-" + r.setup] = r;
@@ -397,15 +398,15 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
     const rows = [];
     for (const round of DATA.tuning) for (const name of [...new Set(round.runs.map(r => r.setup))]) {
       const runs = round.runs.filter(r => r.setup === name);
-      rows.push([round.name, `${name} ${NAMES[name]}`, `${runs.filter(r => r.grade.passed).length} of ${runs.length}`, Math.round(runs.reduce((t, r) => t + r.seconds, 0) / runs.length)]);
+      rows.push([round.name, `${name} ${NAMES[name]}`, `${runs.filter(r => r.grade.passed).length} of ${runs.length}`, Math.round(runs.reduce((t, r) => t + r.seconds, 0) / runs.length), name === "A1" ? round.note : ""]);
     }
-    byId("practice").append(table(["Round", "Row", "Fixed", "Seconds for each bug"], rows, [2, 3]));
+    byId("practice").append(table(["Round", "Row", "Fixed", "Seconds for each bug", "What was learned or changed"], rows, [2, 3]));
   } else missing("practice");
 }
 
 // --- replay ----------------------------------------------------------------------
 let events = [], at = 0;
-const TITLES = {start: "Start", seed: "First message", llm: "Model answers", action: "Chosen action", tool_result: "What it sees", edit: "Edit the file", test: "Run the tests", undo: "Undo the edit", reflect: "Write a note", diagnosis: "First guess", candidates: "Compare the tries", compact: "Shorten the history", end: "Stop"};
+const TITLES = {start: "Start", seed: "First message", search: "Search the code", llm: "Model answers", action: "Chosen action", tool_result: "What it sees", edit: "Edit the file", test: "Run the tests", undo: "Undo the edit", reflect: "Write a note", diagnosis: "First guess", candidates: "Compare the tries", compact: "Shorten the history", end: "Stop"};
 function title(e) {
   const d = e.data;
   if (e.type === "action") return d.action === "edit" || d.action === "replace_function" ? "Wants to edit" : d.action === "read_file" ? "Wants to read" : d.action === "search_code" ? "Wants to search" : "Gives up";
@@ -440,6 +441,7 @@ function detail(e) {
   else if (e.type === "seed") box.append(el("p", {}, "This is the first message to the model. It is the same for every row."), pre(d.text));
   else if (e.type === "llm") box.append(el("p", {}, `The answer took ${fmt(d.ms)} ms at temperature ${d.temperature}.`), tokenBar(d), el("p", {class: "note"}, `Text sent, estimated: ${fmt(d.parts.system)} tokens of rules, ${fmt(d.parts.seed)} of first message, ${fmt(d.parts.history)} of history.`));
   else if (e.type === "test") box.append(el("p", {}, d.timed_out ? "The tests were stopped, they took too long." : `Passed: ${d.passed.join(", ") || "none"}. Failed: ${d.failed.join(", ") || "none"}.`), pre(d.output));
+  else if (e.type === "search") box.append(el("p", {}, "Our code searches with the words of the user and adds the best places."), pre(d.text));
   else if (e.type === "tool_result" || e.type === "edit") box.append(pre(d.text));
   else if (e.type === "candidates") { box.append(el("p", {}, "The tests decided which try stays.")); d.diffs.forEach((text, i) => box.append(el("p", {}, `Try ${i + 1}: ${d.passed[i]} tests pass${i === d.chosen ? " – chosen" : ""}`), diffView(text || "no change"))); }
   else if (e.type === "end") {
@@ -533,7 +535,7 @@ if (!lab.facts) missing("draw-layers"); else { // hybrid layers
     e.forEach((v, i) => c.put("rect", {x: x0 + i * 34, y: 115 - v / sum * 100, width: 28, height: v / sum * 100, rx: 2, fill: "var(--blue)"}));
     c.put("line", {x1: x0, x2: x0 + 166, y1: 115.5, y2: 115.5, stroke: "var(--soft)"}); c.text(x0 + 83, 138, `temperature ${t}`, {"text-anchor": "middle", class: "soft small"});
   });
-  if (!lab.sampling) missing("draw-temp"); else byId("draw-temp").append(el("div", {class: "scroll"}, table(["Temperature", "Tries", "Usable edits", "Different edits", "Edits that pass the tests"], lab.sampling.rows.map(r => [r.temperature, r.samples, r.usable, r.different, r.tests_pass]), [1, 2, 3, 4])));
+  if (!lab.sampling) missing("draw-temp"); else byId("draw-temp").append(el("div", {class: "scroll"}, table(["Temperature", "Tries", "Different answers", "Edits that fit the file", "Edits that pass the tests"], lab.sampling.rows.map(r => [r.temperature, r.samples, r.different, r.usable, r.tests_pass]), [1, 2, 3, 4])));
 }
 { // best of three
   const c = canvas("draw-best", 600, 180, "Three answers go to the tests and one is chosen"); c.box(0, 66, 110, 48); c.text(55, 95, "same question", {"text-anchor": "middle"});
@@ -552,8 +554,8 @@ if (!lab.facts) missing("draw-layers"); else { // hybrid layers
 if (!lab.retrieval) missing("draw-search"); else { // retrieval
   const rows = lab.retrieval.rows, c = canvas("draw-search", 600, 232, "Hits for three searches and two ways to cut code"), label = {words: "words", vectors: "meaning", hybrid: "both"};
   ["functions", "lines"].forEach((cut, g) => { c.text(0, g * 118 + 14, cut === "functions" ? "cut at functions" : "cut at fixed lines", {"font-weight": 600});
-    rows.filter(r => r.cut === cut).forEach((r, i) => { const y = g * 118 + 24 + i * 28, w = r.hits / r.total * 440; c.text(0, y + 14, label[r.mode], {class: "soft"});
-      c.box(80, y, 440, 18, {rx: 3}); hint(c.put("rect", {x: 80, y, width: w, height: 18, rx: 3, fill: `var(${g ? "--orange" : "--blue"})`}), `${r.hits} of ${r.total}`); c.text(530, y + 14, `${r.hits} of ${r.total}`); }); });
+    rows.filter(r => r.cut === cut).forEach((r, i) => { const y = g * 118 + 24 + i * 28, w = r.hits_same_amount / r.total * 440; c.text(0, y + 14, label[r.mode], {class: "soft"});
+      c.box(80, y, 440, 18, {rx: 3}); hint(c.put("rect", {x: 80, y, width: w, height: 18, rx: 3, fill: `var(${g ? "--orange" : "--blue"})`}), `${r.hits_same_amount} of ${r.total}`); c.text(530, y + 14, `${r.hits_same_amount} of ${r.total}`); }); });
 }
 { // cutting
   const c = canvas("draw-cut", 600, 200, "Fixed cuts split a function, function cuts do not"), code = ["def lend(book):", "    check(book)", "    save(book)", "", "def fine(days):", "    late = days - free", "    return late * price"];
