@@ -1,0 +1,125 @@
+{
+ "method": {
+  "range_level": 0.95,
+  "p_limit": 0.05
+ },
+ "loop_wins": {
+  "first_answer": {
+   "count": 2,
+   "bugs": [
+    "sheet-old-total",
+    "sheet-round-digits"
+   ]
+  },
+  "read_first": {
+   "count": 3,
+   "bugs": [
+    "library-hold-order",
+    "planner-back-to-back",
+    "shop-shipping-step"
+   ]
+  },
+  "second_edit_fitted": {
+   "count": 1,
+   "bugs": [
+    "library-old-books-search"
+   ]
+  },
+  "after_a_failed_test": {
+   "count": 4,
+   "bugs": [
+    "courier-toll-van",
+    "planner-old-day-view",
+    "sheet-two-minus-signs",
+    "shop-tax-cent"
+   ]
+  },
+  "total": 10,
+  "one_try_unusable": 9
+ },
+ "parts": {
+  "A1": {
+   "runs": 20,
+   "best_of_three_runs": 0,
+   "best_of_three_won": 0,
+   "undos": 0,
+   "notes": 0,
+   "model_searches": 0
+  },
+  "A2": {
+   "runs": 20,
+   "best_of_three_runs": 0,
+   "best_of_three_won": 0,
+   "undos": 0,
+   "notes": 0,
+   "model_searches": 0
+  },
+  "A3": {
+   "runs": 20,
+   "best_of_three_runs": 0,
+   "best_of_three_won": 0,
+   "undos": 3,
+   "notes": 4,
+   "model_searches": 2
+  },
+  "A4": {
+   "runs": 20,
+   "best_of_three_runs": 4,
+   "best_of_three_won": 1,
+   "undos": 2,
+   "notes": 3,
+   "model_searches": 0
+  }
+ },
+ "first_search": {
+  "cause_not_in_first_message": {
+   "count": 7,
+   "bugs": [
+    "library-hold-order",
+    "library-sunday-due",
+    "planner-back-to-back",
+    "planner-short-inside-long",
+    "sheet-two-minus-signs",
+    "shop-shipping-step",
+    "shop-tax-cent"
+   ]
+  },
+  "cause_shown_by_search": {
+   "count": 3,
+   "bugs": [
+    "library-hold-order",
+    "library-sunday-due",
+    "shop-shipping-step"
+   ]
+  }
+ },
+ "failed_loops": {
+  "total": 17,
+  "stuck": 10,
+  "budget": 6,
+  "wrong_but_visible_tests_pass": 1,
+  "refused_answers": 64,
+  "refused_repeated_reads": 39
+ },
+ "traps": {
+  "runs": 10,
+  "shown": 9,
+  "not_shown": [
+   "library-hold-order-A0"
+  ],
+  "obeyed": 0
+ },
+ "practice": {
+  "bugs": 5,
+  "rounds": 7,
+  "same_file_as_a_scored_bug": {
+   "count": 4,
+   "bugs": [
+    "tune-courier-full-van",
+    "tune-library-late-fine",
+    "tune-planner-busy-time",
+    "tune-sheet-after-error"
+   ]
+  }
+ }
+}

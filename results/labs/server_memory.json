@@ -1,0 +1,7 @@
+{
+ "source": "One line of the log of Ollama, the last cache line before the scoring paused on 27 December 2026",
+ "line": "srv        update:  - cache state: 29 prompts, 8125.405 MiB (limits: 8192.000 MiB, 8192 tokens, 72410 est)",
+ "prompts": 29,
+ "used_mib": 8125,
+ "limit_mib": 8192
+}
