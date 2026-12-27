@@ -31,7 +31,8 @@ class FakeModel:
         if callable(data):
             data = data(len(self.calls))
         used = min(self.tokens_out, max_tokens)
-        return Reply(data, json.dumps(data), self.tokens_in, 0, used, 1, 1)
+        tokens_in = self.tokens_in(len(self.calls)) if callable(self.tokens_in) else self.tokens_in
+        return Reply(data, json.dumps(data), tokens_in, 0, used, 1, 1)
 
 
 def fake_tests(passes_when):

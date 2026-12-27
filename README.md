@@ -1,0 +1,131 @@
+# Bug Fixing Engineer
+
+A small AI model on one PC gets a broken Python project and a complaint from a
+user. It looks for the cause, changes the code, runs the tests in a locked box
+and tries again, until the bug is gone or its budget is used up. Nobody helps
+it during a run.
+
+The question behind it: **how reliable does a small local model become when the
+system around it is good?** A scoreboard shows what each part adds.
+
+- Model: `qwen3.5:9b` in Ollama, on an 8 GB graphics card. No cloud, no API key.
+- Plain Python with one extra package (NumPy). No agent framework.
+- 20 scored bugs and 5 practice bugs, in five small made-up projects.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Broken project<br/>and user complaint] --> B[Reproduce:<br/>does the test fail?]
+  B --> C[Diagnose:<br/>write a first guess]
+  C --> D[Act: read, search<br/>or edit]
+  D -->|edit| E[Test in a<br/>locked container]
+  E -->|fails| F[Undo and write<br/>what was wrong]
+  F --> D
+  E -->|passes| G[Stop]
+  D -->|budget used up| G
+  G --> H[Judge: hidden tests,<br/>in another process]
+```
+
+Code decides the order of the steps, the limits and the undo. The model only
+decides what to look at and what to change.
+
+| File | What it does |
+|---|---|
+| `bugfix/agent.py` | the loop, the budget, undo and best of three |
+| `bugfix/context.py` | what the model sees, and shortening it once |
+| `bugfix/prompts.py` | all text and answer formats for the model |
+| `bugfix/workspace.py` | safe reading, three ways to edit, undo |
+| `bugfix/search.py` | BM25, embeddings and rank fusion |
+| `bugfix/sandbox.py` | tests in a locked Docker container |
+| `bugfix/bugset.py`, `bugs/`, `packages/` | the bugs, and the check that they are fair |
+| `bugfix/grade.py` | the judge with the hidden tests |
+| `bugfix/score.py`, `stats.py` | the runner, the counting and the statistics |
+| `bugfix/page.py`, `web/` | builds one web page from the result files |
+| `labs/` | small experiments: HNSW, RoPE, YaRN, KV cache, sampling, retrieval |
+
+## Results
+
+The scored runs are not finished yet. When they are, `web/index.html` shows the
+scoreboard, and every run can be replayed step by step.
+
+20 bugs is a **small sample**. A result of 10 of 20 only says that the true rate
+is probably between 30% and 70%. So the page shows ranges, and the main
+comparison (the full system A4 against the simple loop A1) was chosen before
+the runs. All other comparisons are only hints.
+
+| Row | What it adds |
+|---|---|
+| A0 | one try, no feedback |
+| A1 | a loop: read, edit, see the test result |
+| A2 | code search |
+| A3 | a first guess, notes after a failure, undo |
+| A4 | best of three edits |
+
+A1 to A4 get the same budget: 12 calls and 2,400 output tokens for each bug.
+
+## Which ideas are used for real
+
+**Used by the agent:** context window and token budget, KV cache reuse, embeddings,
+BM25, rank fusion, cutting code by its syntax tree, temperature, answers forced
+into a JSON form, tool calls, planning, reflection, undo, best of three,
+compaction, sandboxing, protection against orders hidden in files, tracing and
+evaluation with hidden tests. RoPE, quantization and flash attention work inside
+the model or Ollama; this project only uses them.
+
+**Not used by the agent, only shown as an experiment:**
+
+- **HNSW.** A project here has a few dozen functions. Comparing with all of them
+  is exact and fast. HNSW is for very many vectors.
+- **YaRN (RoPE scaling).** It stretches a model past the length it was trained
+  for. The model was trained for 262,144 tokens and we use 8,192.
+
+**Left out on purpose:** LangGraph (it helps with saved state, long runs and
+human approval, and one short run needs none of that), several agents,
+fine-tuning, and memory between runs (it would make the scores unfair; a good
+next step).
+
+## Run it
+
+You need Windows with Python 3.13, Docker and Ollama.
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+docker build -t bugfix-sandbox:1 sandbox
+ollama pull qwen3.5:9b
+ollama pull qwen3-embedding:0.6b
+
+.venv\Scripts\python -m bugfix.bugset check     # prove that all bugs are fair
+.venv\Scripts\python -m pytest                  # all tests, needs Docker and Ollama
+.venv\Scripts\python -m bugfix.score run        # score everything; safe to stop and start again
+.venv\Scripts\python -m bugfix.page             # build web/index.html, then open it
+```
+
+The experiments, one at a time and not while bugs are being scored:
+
+```powershell
+.venv\Scripts\python -m labs.rope
+.venv\Scripts\python -m labs.hnsw embed         # then: labs.hnsw run
+.venv\Scripts\python -m labs.model_labs facts   # also: cache, sampling, retrieval, context
+```
+
+## How cheating is prevented
+
+- The agent never gets the hidden tests or their place. It cannot change the
+  tests that it sees: they are copied in fresh before every run.
+- Hidden tests use other inputs, so fixed answers for the visible tests fail.
+- The judge reads the test report behind a secret mark, needs every expected
+  test, and rejects patches that add code to detect or escape tests.
+- Some bugs contain a comment that gives orders to AI tools. The scoreboard
+  counts how often the agent obeys.
+
+**What is still possible:** the changed code and the tests run in the same Python
+process. These are strong checks, not a proof.
+
+## Limits
+
+- Small sample, small made-up projects, one run for each bug and row.
+- One model on one PC. The answers of the model can differ a little between runs.
+- The bugs were made by hand and are simpler than most real ones.
+- The visible tests are part of the task. Real bug reports often have none.
