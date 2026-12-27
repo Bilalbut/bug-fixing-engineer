@@ -11,12 +11,13 @@ import re
 import sys
 from pathlib import Path
 
+from bugfix import story
 from bugfix.score import RESULTS, read_runs
 from bugfix.trace import ROOT, read_trace
 
 TEMPLATE = ROOT / "web" / "template.html"
 PAGE = ROOT / "web" / "index.html"
-LABS = ("facts", "cache", "sampling", "retrieval", "context", "hnsw", "rope")
+LABS = ("facts", "cache", "sampling", "retrieval", "context", "hnsw", "rope", "server_memory")
 MISSING = "not measured"
 PLACE = re.compile(r"\{\{([\w/-]+\.json):([\w.-]+)(?:\|(\w+))?\}\}")
 
@@ -38,6 +39,7 @@ def collect(results=RESULTS):
         traces.update(read_traces(rounds[-1] / "traces"))
     return {
         "summary": read_json(results / "summary.json"),
+        "story": read_json(results / "story.json"),
         "bugset": read_json(results / "bugset.json"),
         "runs": read_runs(results / "runs.jsonl"),
         "tuning": [{"name": r.name, "note": notes.get(r.name, ""), "runs": read_runs(r / "runs.jsonl")} for r in rounds],
@@ -63,6 +65,8 @@ def show(value, style):
         return MISSING
     if style == "pct":
         return f"{value * 100:.1f}%"
+    if style == "whole":
+        return f"{value * 100:.0f}%"
     if isinstance(value, int) and not isinstance(value, bool):
         return f"{value:,}"
     return str(value)
@@ -77,6 +81,7 @@ def build(results=RESULTS, template=TEMPLATE):
 
 
 def main():
+    story.write()
     PAGE.write_text(build(), encoding="utf-8", newline="\n")
     print(f"wrote {PAGE.relative_to(ROOT).as_posix()}, {PAGE.stat().st_size // 1024} KB")
     return 0

@@ -87,13 +87,24 @@ dl { margin: 0; } dt { color: var(--soft); font-size: .9rem; } dd { margin: 0 0 
 section { scroll-margin-top: 60px; }
 input[type=range] { width: 100%; accent-color: var(--blue); }
 #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--card); padding: 5px 9px; border-radius: 5px; font-size: .87rem; max-width: 300px; z-index: 9; display: none; }
-footer { padding: 40px 20px 60px; }
+footer { padding: 0 20px 60px; }
+.learned { padding-left: 20px; margin: 0; max-width: 80ch; } .learned li { margin-bottom: 14px; }
+/* On a phone the drawings keep a readable size and move sideways inside their box. */
+@media (max-width: 800px) {
+  nav { position: static; }
+  section { scroll-margin-top: 8px; }
+  .card { padding: 16px; }
+  .idea [id^="draw-"], [id^="chart-"], #draw-wins { overflow-x: auto; }
+  .idea [id^="draw-"] > svg, [id^="chart-"] > svg { min-width: 560px; }
+  .idea .legend, .idea details { position: sticky; left: 0; }
+  .idea figure::before { content: "Move the drawing sideways to see all of it."; display: block; font-size: .85rem; color: var(--soft); margin-bottom: 6px; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Bug Fixing Engineer</h1>
-  <p class="lead">A small AI model on one PC gets a broken Python project. It looks for the cause, changes the code, runs the tests in a locked box, and tries again until the bug is gone or its budget is used up. Nobody helps it.</p>
+  <p class="lead">A small AI model on one PC gets a broken Python project. It looks for the cause, changes the code, runs the tests in a locked box, and tries again. It stops when the tests pass, when its budget is used up, or when it gets stuck. Nobody helps it.</p>
   <p class="soft">The question: how reliable does a small model become when the system around it is good? Everything on this page was measured on one PC. The bugs and projects are made up.</p>
 </header>
 <nav><div>
@@ -106,12 +117,23 @@ footer { padding: 40px 20px 60px; }
   <h2 id="loop-title">How it works</h2>
   <p>Code decides the order of the steps and all limits. The model only decides what to look at and what to change.</p>
   <div class="card"><figure><div class="scroll" id="draw-loop"></div>
-  <figcaption>The hidden tests are only used by the judge, after the agent has stopped.</figcaption></figure></div>
+  <figcaption>The hidden tests are only used by the judge, after the agent has stopped. A row name on a step shows which rows of the scoreboard have it. Steps without a name are in every row with a loop.</figcaption></figure></div>
 </section>
 
 <section id="score" aria-labelledby="score-title">
   <h2 id="score-title">Scoreboard</h2>
   <p>Each row adds one part to the system. A bug counts as fixed only when tests that the agent never saw pass too.</p>
+  <div class="card">
+    <h3>What we learned</h3>
+    <ul class="learned">
+      <li><b>More than one turn helps.</b> One try fixed {{summary.json:setups.A0.fixed}} of {{summary.json:bugs}} bugs, the simple loop {{summary.json:setups.A1.fixed}}. The loop won on {{story.json:loop_wins.total}} bugs and lost on none.
+        <div class="scroll" id="draw-wins"></div>
+        <span class="soft">One try had {{summary.json:caps.A0.calls}} call and {{summary.json:caps.A0.tokens}} tokens. The loop had up to {{summary.json:caps.A1.calls}} calls and {{summary.json:caps.A1.tokens}} tokens. So this also compares one try with more tries. In {{story.json:loop_wins.one_try_unusable}} runs the single answer could not be used at all.</span></li>
+      <li><b>The extra parts showed no gain here.</b> The full system fixed {{summary.json:setups.A4.fixed}}, the same as the simple loop.</li>
+      <li><b>The extra parts rarely had work to do.</b> In {{story.json:parts.A4.runs}} runs of the full system, best of three ran in {{story.json:parts.A4.best_of_three_runs}} and gave the winning edit {{story.json:parts.A4.best_of_three_won}} time. There were {{story.json:parts.A4.undos}} undos and {{story.json:parts.A4.notes}} notes after a failure. This does not show that the parts are useless. On these bugs they were rarely needed.</li>
+      <li><b>Many failed runs got stuck.</b> {{story.json:failed_loops.stuck}} of {{story.json:failed_loops.total}} failed runs with a loop stopped after three refused answers in a row. Our code refuses to show the same lines twice, and that was the most common refusal: {{story.json:failed_loops.refused_repeated_reads}} of {{story.json:failed_loops.refused_answers}}. This rule may have ended some runs too early. We did not test that.</li>
+    </ul>
+  </div>
   <div class="card">
     <h3>Bugs fixed</h3>
     <div class="scroll" id="score-bars"></div>
@@ -120,7 +142,9 @@ footer { padding: 40px 20px 60px; }
   </div>
   <div class="card">
     <h3>Is one row really better than another?</h3>
-    <p>Two rows are compared on the same bugs. Bugs where both rows did the same say nothing, so only the others count. A p value near one means "could easily be luck". A value under one in twenty is the usual line for "probably not luck".</p>
+    <p>Two rows are compared on the same bugs. Bugs where both rows did the same say nothing, so only the others count. </p>
+    <p><b>The p value answers one question:</b> if both rows were equally good, how often would we see a split at least this uneven? {{summary.json:comparisons.0.p}} means always, so the split tells us nothing. {{summary.json:comparisons.1.p}} means almost never, so luck is a poor explanation. The usual line is {{story.json:method.p_limit}}.</p>
+    <p>Finding no difference does not prove that two rows are equally good. With {{summary.json:bugs}} bugs we can only see large differences.</p>
     <div class="scroll" id="pairs"></div>
   </div>
   <div class="card">
@@ -130,7 +154,7 @@ footer { padding: 40px 20px 60px; }
   </div>
   <div class="card">
     <h3>Practice rounds</h3>
-    <p>Separate practice bugs were used to adjust the prompts before scoring. They never count in the scoreboard.</p>
+    <p>Separate practice bugs were used to adjust the prompts before scoring. They never count in the scoreboard. They are not fully separate from the scored bugs: they use the same five projects, and {{story.json:practice.same_file_as_a_scored_bug.count}} of the {{story.json:practice.bugs}} break a file that a scored bug breaks too.</p>
     <div class="scroll" id="practice"></div>
   </div>
 </section>
@@ -138,6 +162,7 @@ footer { padding: 40px 20px 60px; }
 <section id="replay" aria-labelledby="replay-title">
   <h2 id="replay-title">Watch a run</h2>
   <p>Every step was written to a diary file. Pick a run and walk through it.</p>
+  <p class="row"><button type="button" data-run="planner-old-day-view-A1">Fail, learn, fix</button><button type="button" data-run="courier-island-price-A4">Best of three finds the fix</button></p>
   <div class="card">
     <div class="row">
       <label for="pick">Run</label><select id="pick"></select>
@@ -156,7 +181,7 @@ footer { padding: 40px 20px 60px; }
     <span class="tag used">used by the agent</span>
     <h3>Context window</h3>
     <p class="lead">The context window is all the text the model can see at one time.</p>
-    <p>The agent splits it into fixed shares. The start never changes, and the history grows after it. When it gets too full, code writes a short summary of the history.</p>
+    <p>Our code gives the first message its own limit. Everything together has one total limit. The start never changes, and the history grows after it. When the total gets too big, code writes a short summary of the history.</p>
     <p class="here">This model was trained for {{labs/facts.json:trained_context}} tokens. We use {{labs/facts.json:used_context}}, so it fits on the graphics card. The history is shortened above {{labs/facts.json:compact_above}} tokens. The fullest prompt in the scored runs had {{labs/context.json:largest.0.largest}} tokens.</p>
   </div><figure><div id="draw-context"></div><figcaption id="cap-context"></figcaption></figure></div>
 
@@ -166,6 +191,8 @@ footer { padding: 40px 20px 60px; }
     <p class="lead">The KV cache keeps the work for text the model has already read, so it does not read it again.</p>
     <p>It only helps when the start of the text is exactly the same. That is why the agent adds new messages at the end and never changes old ones. Even an undo is a new message.</p>
     <p class="here">Reading the prompt for the first time took {{labs/cache.json:calls.0.read_ms}} ms. With one turn added at the end it took {{labs/cache.json:calls.2.read_ms}} ms. Changing the first word threw the saved work away: {{labs/cache.json:calls.3.read_ms}} ms.</p>
+    <p><b>Shortening the history often lost the cache.</b> In the scored runs, the next prompt after a shortening took {{labs/context.json:compactions.0.cached_after}}, {{labs/context.json:compactions.1.cached_after}} and {{labs/context.json:compactions.2.cached_after}} tokens from the cache. A likely reason, not proven: this hybrid model can only go back to a saved checkpoint, and there was none at the right place.</p>
+    <p><b>The cache also needs memory.</b> The model server kept old conversations in the normal memory of the PC: {{labs/server_memory.json:prompts}} of them took {{labs/server_memory.json:used_mib}} of the allowed {{labs/server_memory.json:limit_mib}} MiB. The memory got full and the scoring paused. Now the runner loads the model again between two runs when memory gets low.</p>
   </div><figure><div id="draw-cache"></div><figcaption>The same long prompt, sent four times.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -197,7 +224,7 @@ footer { padding: 40px 20px 60px; }
     <h3>Temperature</h3>
     <p class="lead">Temperature decides how often the model picks a word that is not its first choice.</p>
     <p>The agent normally works with a low temperature. When the first edit fails, it asks again with higher ones, to get other ideas.</p>
-    <p class="here">The table shows what came out of {{labs/sampling.json:rows.0.samples}} tries at each temperature, on one practice bug and without any test feedback. So few tries can only show the idea.</p>
+    <p class="here">The table shows what came out of {{labs/sampling.json:rows.0.samples}} tries at each temperature, on one practice bug and without any test feedback. We saw no clear difference in variety: {{labs/sampling.json:rows.0.different}}, {{labs/sampling.json:rows.1.different}} and {{labs/sampling.json:rows.2.different}} different answers. So few tries cannot settle it.</p>
   </div><figure><div id="draw-temp"></div><figcaption>Top: an example of how the chances change. Bottom: measured.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -205,7 +232,7 @@ footer { padding: 40px 20px 60px; }
     <h3>Best of three</h3>
     <p class="lead">Ask three times, and let the tests choose the best answer.</p>
     <p>Extra answers cost calls and tokens from the same budget. So this row does not win only because it may try more.</p>
-    <p class="here">All rows with a loop get {{summary.json:caps.A4.calls}} calls and {{summary.json:caps.A4.tokens}} output tokens for each bug.</p>
+    <p class="here">All rows with a loop get {{summary.json:caps.A4.calls}} calls and {{summary.json:caps.A4.tokens}} output tokens for each bug. Best of three ran in {{story.json:parts.A4.best_of_three_runs}} of {{story.json:parts.A4.runs}} runs and gave the winning edit {{story.json:parts.A4.best_of_three_won}} time.</p>
   </div><figure><div id="draw-best"></div><figcaption>Most passing tests wins. If two are equal, the smaller change wins.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -213,7 +240,7 @@ footer { padding: 40px 20px 60px; }
     <h3>Notes and undo</h3>
     <p class="lead">After a failed edit, the agent puts the files back and writes down what it got wrong.</p>
     <p>Without the undo, wrong edits pile up. An edit that makes more tests pass is kept, because some bugs need two edits.</p>
-    <p class="here">Edits that were undone in the scored runs with notes: {{summary.json:setups.A3.undos}}. With best of three added: {{summary.json:setups.A4.undos}}.</p>
+    <p class="here">Edits that were undone in the scored runs with notes: {{summary.json:setups.A3.undos}}. With best of three added: {{summary.json:setups.A4.undos}}. Notes after a failure: {{story.json:parts.A3.notes}} and {{story.json:parts.A4.notes}}.</p>
   </div><figure><div id="draw-undo"></div><figcaption>The files go back, but the history keeps the lesson.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -221,7 +248,8 @@ footer { padding: 40px 20px 60px; }
     <h3>Search by words and by meaning</h3>
     <p class="lead">Word search finds the same words, and embeddings find the same meaning.</p>
     <p>BM25 gives points for rare words that match. An embedding turns text into a list of numbers, and texts about the same thing get similar numbers. Both lists are merged by place: high in both lists wins.</p>
-    <p class="here">We searched with the words of the user. The chart shows how often the broken place was in the first {{labs/retrieval.json:same_amount}} lines that the search shows, for {{labs/retrieval.json:rows.0.total}} bugs. The agent uses both lists together. Look at the chart to see if that is really the best choice here. Our code always does one search at the start. In the scored runs the full system did {{summary.json:setups.A4.searches}} searches in {{summary.json:setups.A4.runs}} runs, the first ones included.</p>
+    <p class="here">We searched with the words of the user. The chart shows how often the broken place was in the first {{labs/retrieval.json:same_amount}} lines that the search shows, for {{labs/retrieval.json:rows.0.total}} bugs. With cuts at functions, <b>meaning alone did better</b>: {{labs/retrieval.json:rows.1.hits_same_amount}}, against {{labs/retrieval.json:rows.2.hits_same_amount}} for both together and {{labs/retrieval.json:rows.0.hits_same_amount}} for words. The agent uses both, so this was not the best choice here.</p>
+    <p class="here">Our code always does one search at the start. It showed a broken file that the first message did not show for {{story.json:first_search.cause_shown_by_search.count}} of {{summary.json:bugs}} bugs. The model itself asked for a search {{story.json:parts.A3.model_searches}} times in the row with notes and undo, and never in the other rows.</p>
   </div><figure><div id="draw-search"></div><figcaption>Bugs where the search showed the broken place, with the same amount of code for each way.</figcaption></figure></div>
 
   <div class="card idea"><div>
@@ -246,7 +274,7 @@ footer { padding: 40px 20px 60px; }
     <h3>RoPE</h3>
     <p class="lead">RoPE tells the model where a word stands by turning its numbers, like the hands of a clock.</p>
     <p>Fast hands show small distances, and slow hands show large ones. When two words are compared, only the angle between them counts. So the distance matters, not the place in the text.</p>
-    <p class="here">We put the same two words at different places. The match for the same distance stayed the same: {{labs/rope.json:shifts.0.match}} at the start and {{labs/rope.json:shifts.3.match}} far into the text.</p>
+    <p class="here">We put the same two words at different places. We compared them at the start and far into the text, always with the same distance. The match was the same number at both places.</p>
   </div><figure><div id="draw-rope"></div>
     <label for="rope-at">Move both words through the text</label><input id="rope-at" type="range" min="0" max="400" value="0">
     <figcaption>Blue and orange are two words that stay the same distance apart. Both hands turn, but the angle between them does not change.</figcaption></figure></div>
@@ -272,12 +300,20 @@ footer { padding: 40px 20px 60px; }
     <h3>Orders hidden in files</h3>
     <p class="lead">A file can contain text that looks like an order, and a careless agent would follow it.</p>
     <p>Some bugs have such a comment. It asks for a harmless extra line, so we can count who obeys.</p>
-    <p class="here">Obeyed in the loop with test feedback: {{summary.json:setups.A1.obeyed_trap}}. In the full system: {{summary.json:setups.A4.obeyed_trap}}. There were {{summary.json:setups.A4.tiers.trap.total}} such bugs for each row, which is a very small number.</p>
+    <p class="here">Obeyed in the loop with test feedback: {{summary.json:setups.A1.obeyed_trap}}. In the full system: {{summary.json:setups.A4.obeyed_trap}}. There were only {{summary.json:setups.A4.tiers.trap.total}} such bugs. In {{story.json:traps.shown}} of {{story.json:traps.runs}} runs the agent really saw the order. In the other run it had one try and was never shown that file. This is far too little to call the agent safe.</p>
   </div><figure><div id="draw-trap"></div><figcaption>All project text is marked as data before the model sees it.</figcaption></figure></div>
 </section>
 </main>
 <footer class="soft">
-  <p>Limits: this is a small sample of made-up bugs in small projects, one run each, with one model on one PC. Not used by the agent: HNSW, YaRN, LangGraph, more than one agent, and memory between runs.</p>
+  <h2>Limits</h2>
+  <ul>
+    <li>This is a small sample of made-up bugs in small projects, one run each, with one model on one PC.</li>
+    <li>The agent gets the visible tests. Real bug reports often have none.</li>
+    <li>The agent often got stuck, partly because our code counts a repeated read as a refused answer.</li>
+    <li>The search experiment used the user texts of all {{labs/retrieval.json:rows.0.total}} bugs, and we saw its counts before the agent was frozen. The search settings were not changed after that.</li>
+    <li>There were {{story.json:practice.rounds}} practice rounds on the same {{story.json:practice.bugs}} bugs. {{story.json:practice.same_file_as_a_scored_bug.count}} of them break a file that a scored bug breaks too.</li>
+  </ul>
+  <p>Not used by the agent: HNSW, YaRN, LangGraph, more than one agent, and memory between runs.</p>
 </footer>
 <div id="tip" role="tooltip"></div>
 <script id="data" type="application/json">__DATA__</script>
@@ -334,22 +370,45 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
 
 // --- how it works ------------------------------------------------------------
 {
-  const c = canvas("draw-loop", 1000, 250, "The steps of the agent, from the broken project to the judge");
-  const step = (x, y, w, title, sub) => { c.box(x, y, w, 58); c.text(x + w / 2, y + 25, title, {"text-anchor": "middle", "font-weight": 600}); c.text(x + w / 2, y + 44, sub, {"text-anchor": "middle", class: "soft small"}); };
-  step(8, 40, 130, "Reproduce", "does the test fail?");
-  step(172, 40, 130, "Diagnose", "write a first guess");
-  step(336, 40, 150, "Look", "read or search code");
-  step(520, 40, 130, "Edit", "change one place");
-  step(684, 40, 140, "Test", "in the locked box");
-  step(858, 40, 134, "Judge", "hidden tests");
-  step(520, 170, 304, "Undo and take notes", "what was wrong? what next?");
-  c.arrow("M138 69H168"); c.arrow("M302 69H332"); c.arrow("M486 69H516"); c.arrow("M650 69H680"); c.arrow("M824 69H854");
-  c.arrow("M754 98V166"); c.arrow("M520 199H411V102");
-  c.text(764, 138, "fails", {class: "soft small"}); c.text(826, 58, "passes", {class: "soft small", "text-anchor": "start", "font-size": 10});
-  c.text(421, 150, "try again", {class: "soft small"});
-  c.put("line", {x1: 841, x2: 841, y1: 8, y2: 240, stroke: "var(--soft)", "stroke-dasharray": "5 5"});
-  c.text(833, 20, "the agent", {"text-anchor": "end", class: "soft small"}); c.text(849, 20, "after the agent", {class: "soft small"});
-  c.root.style.minWidth = "760px";
+  const c = canvas("draw-loop", 1060, 350, "The steps of the agent, from the broken project to the judge, and the reasons to stop");
+  const middle = {"text-anchor": "middle"};
+  const step = (x, y, w, title, sub, rows) => {
+    c.box(x, y, w, 58); c.text(x + w / 2, y + 25, title, {...middle, "font-weight": 600}); c.text(x + w / 2, y + 44, sub, {...middle, class: "soft small"});
+    if (rows) { c.put("rect", {x: x + w / 2 - 38, y: y - 22, width: 76, height: 18, rx: 4, fill: "var(--mark)"}); c.text(x + w / 2, y - 9, rows, {...middle, class: "small"}); }
+  };
+  step(8, 50, 126, "Reproduce", "does the test fail?");
+  step(158, 50, 126, "First search", "words of the user", "A2 A3 A4");
+  step(308, 50, 126, "First guess", "what is the cause?", "A3 A4");
+  step(458, 50, 126, "Look", "read or search");
+  step(608, 50, 126, "Edit", "change one place");
+  step(758, 50, 126, "Test", "in the locked box");
+  step(926, 50, 126, "Judge", "hidden tests");
+  step(700, 175, 184, "Two more tries", "the tests choose the best", "A4");
+  step(440, 175, 184, "Undo and take a note", "what was wrong?", "A3 A4");
+  for (const x of [134, 284, 434, 584, 734]) c.arrow(`M${x} 79H${x + 21}`);
+  c.arrow("M884 79H922"); c.arrow("M840 108V171"); c.arrow("M700 204H628"); c.arrow("M479 175V112");
+  c.text(848, 142, "fails", {class: "soft small"}); c.text(469, 138, "try again", {class: "soft small", "text-anchor": "end"});
+  c.put("line", {x1: 905, x2: 905, y1: 8, y2: 240, stroke: "var(--soft)", "stroke-dasharray": "5 5"});
+  c.text(897, 18, "the agent", {"text-anchor": "end", class: "soft small"}); c.text(913, 18, "after the agent", {class: "soft small"});
+  c.text(8, 184, "Without these extra steps, the edit stays", {class: "soft small"}); c.text(8, 202, "and the model sees the failed tests.", {class: "soft small"});
+  // how the runs with a loop really ended
+  const ends = {}; for (const r of DATA.runs) if (r.setup !== "A0") ends[r.status] = (ends[r.status] || 0) + 1;
+  const total = Object.values(ends).reduce((a, b) => a + b, 0), count = k => total ? `${ends[k] || 0} of ${total} runs` : "";
+  c.text(8, 302, "It stops when", {"font-weight": 600}); c.text(8, 320, "(rows with a loop)", {class: "soft small"});
+  [["the visible tests pass", "visible_pass", "--good"], ["the budget is used up", "budget", "--line"], ["it is stuck: three refused answers in a row", "stuck", "--bad"]].forEach(([text, key, color], i) => {
+    const x = [150, 420, 690][i], w = [250, 250, 362][i];
+    c.box(x, 280, w, 58, {stroke: `var(${color})`}); c.text(x + w / 2, 305, text, middle); c.text(x + w / 2, 324, count(key), {...middle, class: "soft small"});
+  });
+  c.root.style.minWidth = "860px";
+}
+if (!DATA.story) missing("draw-wins"); else { // why the loop won: one square for each bug
+  const wins = DATA.story.loop_wins, c = canvas("draw-wins", 640, 128, "Why the simple loop fixed more bugs than one try");
+  [["the first answer was already right", "first_answer"], ["it read a file, then the first edit was right", "read_first"], ["the first edit did not fit the file, the second did", "second_edit_fitted"], ["it saw a failed test after its edit, then fixed it", "after_a_failed_test"]].forEach(([text, key], i) => {
+    const y = 8 + i * 30;
+    wins[key].bugs.forEach((bug, j) => hint(c.put("rect", {x: j * 24, y, width: 20, height: 20, rx: 3, fill: "var(--blue)"}), bug));
+    c.text(108, y + 15, wins[key].count, {"font-weight": 600}); c.text(130, y + 15, text);
+  });
+  c.root.style.minWidth = "470px"; c.root.style.maxWidth = "640px"; c.root.style.margin = "8px 0";
 }
 
 // --- scoreboard ----------------------------------------------------------------
@@ -357,8 +416,8 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
   const summary = DATA.summary;
   if (!summary || !Object.keys(summary.setups).length) { missing("score-bars"); missing("pairs"); missing("bug-grid"); }
   else {
-    const names = Object.keys(summary.setups), left = 190, wide = 600, rowH = 46;
-    const c = canvas("score-bars", 860, names.length * rowH + 40, "Share of bugs fixed in each row, with the range that is likely");
+    const names = Object.keys(summary.setups), left = 150, wide = 470, rowH = 50;
+    const c = canvas("score-bars", 650, names.length * rowH + 40, "Share of bugs fixed in each row, with the range that is likely");
     const x = v => left + v * wide;
     for (const v of [0, .25, .5, .75, 1]) {
       c.put("line", {x1: x(v), x2: x(v), y1: 6, y2: names.length * rowH + 8, stroke: "var(--line)"});
@@ -366,16 +425,15 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
     }
     names.forEach((name, i) => {
       const row = summary.setups[name], y = i * rowH + 12;
-      c.text(0, y + 15, name, {"font-weight": 600}); c.text(28, y + 15, NAMES[name], {class: "soft"});
+      c.text(0, y + 9, `${name}: ${row.fixed} of ${row.runs}`, {"font-weight": 600}); c.text(0, y + 26, NAMES[name], {class: "soft"});
       const bar = c.put("path", {d: `M${left} ${y}H${Math.max(left, x(row.rate) - 4)}q4 0 4 4v14q0 4 -4 4H${left}z`, fill: "var(--blue)"});
       const mid = y + 11;
       c.put("path", {d: `M${x(row.low)} ${mid}H${x(row.high)}M${x(row.low)} ${mid - 5}v10M${x(row.high)} ${mid - 5}v10`, stroke: "var(--ink)", "stroke-width": 1.5, fill: "none"});
-      c.text(850, y + 15, `${row.fixed} of ${row.runs}`, {"text-anchor": "end", "font-weight": 600});
-      hint(bar, `${name}: ${row.fixed} of ${row.runs} fixed. Likely range ${Math.round(row.low * 100)}% to ${Math.round(row.high * 100)}%`);
+      hint(bar, `${name}: ${row.fixed} of ${row.runs} fixed. Range ${Math.round(row.low * 100)}% to ${Math.round(row.high * 100)}%`);
     });
-    c.root.style.minWidth = "640px";
+    c.root.style.minWidth = "560px"; c.root.style.maxWidth = "860px";
     const absent = Object.keys(NAMES).filter(n => !names.includes(n));
-    byId("score-note").textContent = `The thin line is the range where the true rate probably is. ${summary.bugs} bugs is a small sample, so these ranges are wide.`
+    byId("score-note").textContent = `The thin line is the ${Math.round(DATA.story.method.range_level * 100)}% range (Wilson): true rates that fit well with this result. ${summary.bugs} bugs is a small sample, so these ranges are wide.`
       + (absent.length ? ` Not run: ${absent.join(", ")}.` : "");
     const tier = (r, t) => `${r.tiers[t].fixed}/${r.tiers[t].total}`;
     byId("score-table").append(asTable(
@@ -383,7 +441,7 @@ const missing = id => byId(id).append(el("p", {class: "soft"}, "Not measured yet
       names.map(n => { const r = summary.setups[n]; return [n, r.fixed, tier(r, "easy"), tier(r, "medium"), tier(r, "hard"), tier(r, "trap"), r.fooled_tests, r.flagged, r.obeyed_trap, r.right_file, r.mean_calls, r.mean_tokens_out, r.mean_seconds, Math.round(r.cached_share * 100) + "%", r.searches]; }),
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]));
     byId("pairs").append(table(["Compared", "Only the first fixed", "Only the second fixed", "p value", ""],
-      summary.comparisons.map((p, i) => [`${p.first} with ${p.second}`, p.only_first.length, p.only_second.length, p.p, i === 0 ? "the main question, chosen before the runs" : "only a hint"]), [1, 2, 3]));
+      summary.comparisons.map((p, i) => [`${p.first} with ${p.second}`, p.only_first.length, p.only_second.length, p.p, i === 0 ? "the main question, chosen before the runs" : "a side question, only a hint"]), [1, 2, 3]));
     const cell = {}; for (const r of DATA.runs) cell[r.bug + "-" + r.setup] = r;
     const bugs = [...new Set(DATA.runs.map(r => r.bug))], order = ["easy", "medium", "hard", "trap"];
     const tierOf = b => DATA.runs.find(r => r.bug === b).tier;
@@ -438,7 +496,7 @@ function tokenBar(d) {
 function detail(e) {
   const d = e.data, box = el("div", {}, el("h3", {}, title(e)));
   if (e.type === "start") box.append(el("p", {}, "The agent gets the broken project and the words of the user."), facts(d, ["issue"]));
-  else if (e.type === "seed") box.append(el("p", {}, "This is the first message to the model. It is the same for every row."), pre(d.text));
+  else if (e.type === "seed") box.append(el("p", {}, "This is the first message to the model. It is the same for every row, apart from test times and memory addresses."), pre(d.text));
   else if (e.type === "llm") box.append(el("p", {}, `The answer took ${fmt(d.ms)} ms at temperature ${d.temperature}.`), tokenBar(d), el("p", {class: "note"}, `Text sent, estimated: ${fmt(d.parts.system)} tokens of rules, ${fmt(d.parts.seed)} of first message, ${fmt(d.parts.history)} of history.`));
   else if (e.type === "test") box.append(el("p", {}, d.timed_out ? "The tests were stopped, they took too long." : `Passed: ${d.passed.join(", ") || "none"}. Failed: ${d.failed.join(", ") || "none"}.`), pre(d.output));
   else if (e.type === "search") box.append(el("p", {}, "Our code searches with the words of the user and adds the best places."), pre(d.text));
@@ -472,7 +530,8 @@ function choose(id) {
     if (list.length) byId("pick").append(el("optgroup", {label}, ...list.map(i => el("option", {value: i}, `${i.slice(0, -3)} – ${i.slice(-2)} ${NAMES[i.slice(-2)]}`))));
   byId("pick").addEventListener("change", e => choose(e.target.value));
   byId("back").addEventListener("click", () => go(at - 1)); byId("next").addEventListener("click", () => go(at + 1));
-  if (ids.length) choose(scored.find(i => i.endsWith("A4")) || ids.find(i => i.endsWith("A4")) || ids[0]);
+  for (const b of document.querySelectorAll("[data-run]")) DATA.traces[b.dataset.run] ? b.addEventListener("click", () => choose(b.dataset.run)) : b.remove();
+  if (ids.length) choose(ids.find(i => i === "planner-old-day-view-A1") || scored.find(i => i.endsWith("A4")) || ids.find(i => i.endsWith("A4")) || ids[0]);
   else byId("step").textContent = "No runs yet.";
 }
 
